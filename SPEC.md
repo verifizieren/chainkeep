@@ -361,7 +361,7 @@ Each task is small, with a clear "done when". Do them in order inside a mileston
 
 - [x] **T0.1** pnpm workspace, root scripts, TS strict config, ESLint + Prettier. Done when `pnpm -r build` runs on empty packages.
 - [x] **T0.2** `contracts/` Foundry init, `packages/core` with vitest, `apps/extension` with WXT (popup "Hello ChainKeep"). Done when the extension loads in Chrome and Firefox dev mode.
-- [ ] **T0.3** GitHub Actions CI running forge + vitest + build.
+- [x] **T0.3** GitHub Actions CI running forge + vitest + build.
 
 ### M1 — Contract (Max, by 9 Dec)
 
