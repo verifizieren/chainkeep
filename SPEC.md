@@ -97,7 +97,7 @@ contract ChainKeep {
     event VaultOps(address indexed owner, uint64 indexed seq, bytes ciphertext);
     event VaultSnapshot(address indexed owner, uint64 indexed seq, bytes ciphertext);
 
-    error StaleSeq(uint64 expected, uint64 actual);
+    error StaleSeq(uint64 given, uint64 current); // given = caller's seq, current = nextSeq on chain
 
     function append(uint64 expectedSeq, bytes calldata ct) external {
         Head storage h = heads[msg.sender];
@@ -365,7 +365,7 @@ Each task is small, with a clear "done when". Do them in order inside a mileston
 
 ### M1 — Contract (Max, by 9 Dec)
 
-- [ ] **T1.1** `ChainKeep.sol` as in section 4 with forge tests from section 10. Done when `forge test` passes and `forge snapshot` is committed.
+- [x] **T1.1** `ChainKeep.sol` as in section 4 with forge tests from section 10. Done when `forge test` passes and `forge snapshot` is committed.
 - [ ] **T1.2** `Deploy.s.sol`, `scripts/gen-abi.ts` writes `packages/core/src/abi.ts`, `config.ts` with anvil address and deploy block. `pnpm dev:chain` starts anvil and deploys.
 - [ ] **T1.3** `scripts/fund.ts` and a first `measure-gas.ts` on anvil.
 
