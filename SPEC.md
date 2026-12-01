@@ -15,17 +15,17 @@ Deliverables (January): code, demo on Sepolia, report.
 
 ## 2. Stack
 
-| Area            | Choice                                                                         |
-| --------------- | ------------------------------------------------------------------------------ |
-| Contract        | Solidity ^0.8.24, Foundry (forge, anvil, cast)                                 |
-| Extension       | TypeScript, Vite via **WXT**, Manifest V3, Chrome + Firefox                    |
-| UI              | Preact or React (pick one in M5, keep it small), plain CSS                     |
-| Chain client    | **viem** (`mnemonicToAccount` with custom path, `getLogs`, `simulateContract`) |
-| Recovery phrase | `@scure/bip39` (English wordlist)                                              |
-| Crypto          | WebCrypto: HKDF-SHA256, AES-256-GCM, PBKDF2-SHA256                             |
-| Encoding        | CBOR via `cborg`                                                               |
-| Tests           | forge test, vitest (Node 20+ has WebCrypto), anvil for integration             |
-| Package manager | pnpm workspaces                                                                |
+| Area            | Choice                                                                                         |
+| --------------- | ---------------------------------------------------------------------------------------------- |
+| Contract        | Solidity ^0.8.24, Foundry (forge, anvil, cast)                                                 |
+| Extension       | TypeScript, Vite via **WXT** (web-ext opens the browser in dev), Manifest V3, Chrome + Firefox |
+| UI              | Preact or React (pick one in M5, keep it small), plain CSS                                     |
+| Chain client    | **viem** (`mnemonicToAccount` with custom path, `getLogs`, `simulateContract`)                 |
+| Recovery phrase | `@scure/bip39` (English wordlist)                                                              |
+| Crypto          | WebCrypto: HKDF-SHA256, AES-256-GCM, PBKDF2-SHA256                                             |
+| Encoding        | CBOR via `cborg`                                                                               |
+| Tests           | forge test, vitest (Node 20+ has WebCrypto), anvil for integration                             |
+| Package manager | pnpm workspaces                                                                                |
 
 ## 3. Repository layout
 
