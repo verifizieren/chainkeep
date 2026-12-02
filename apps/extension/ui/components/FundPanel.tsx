@@ -73,7 +73,7 @@ export function FundPanel() {
       <div className="flex flex-col gap-3 rounded-3xl bg-surface p-4">
         {price.status === 'error' ? (
           <div className="flex h-12 items-center justify-between text-[13px] text-subtle">
-            The CHF price did not load.
+            CHF price did not load.
             <button
               type="button"
               onClick={price.refresh}

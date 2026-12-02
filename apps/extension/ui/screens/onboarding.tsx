@@ -25,8 +25,8 @@ function Title({ children }: { children: string }) {
 }
 
 const facts = [
-  { icon: ShieldCheckIcon, text: 'Passwords are encrypted on this device' },
-  { icon: LinkIcon, text: 'The encrypted copy is stored on a blockchain' },
+  { icon: ShieldCheckIcon, text: 'Encrypted on this device' },
+  { icon: LinkIcon, text: 'Stored encrypted on a blockchain' },
   { icon: KeyRoundIcon, text: '24 words restore it on any device' },
 ];
 
@@ -100,7 +100,7 @@ export function ShowWords() {
     >
       <Title>Write down your recovery phrase</Title>
       <Caption>
-        You need these 24 words to restore your vault. Anyone who has them can read your passwords.
+        These 24 words restore your vault. Anyone who has them can read your passwords.
       </Caption>
       <div className="relative overflow-hidden rounded-3xl bg-surface">
         <ol
@@ -149,7 +149,7 @@ export function ConfirmWords() {
       }
     >
       <Title>Check your recovery phrase</Title>
-      <Caption className="pb-1">Enter words 4, 11 and 19 from your list.</Caption>
+      <Caption className="pb-1">Enter words 4, 11 and 19.</Caption>
       {asks.map((n) => (
         <div key={n} className="relative">
           <span className="absolute inset-y-0 left-4 flex items-center text-[13px] text-faint tabular-nums">
@@ -181,7 +181,7 @@ export function Restore() {
   const words = text.trim().split(/\s+/).filter(Boolean);
   return (
     <Screen
-      top={<TopBar back title="Restore vault" />}
+      top={<TopBar back />}
       footer={
         <Button size="lg" disabled={words.length !== 24} onClick={() => nav.go('masterPassword')}>
           {words.length === 24 ? 'Restore vault' : `${words.length} of 24 words`}
@@ -189,7 +189,7 @@ export function Restore() {
       }
     >
       <Title>Enter your recovery phrase</Title>
-      <Caption>Type or paste all 24 words, separated by spaces.</Caption>
+      <Caption>All 24 words, separated by spaces.</Caption>
       <Textarea
         aria-label="Recovery phrase"
         rows={4}
@@ -237,10 +237,8 @@ export function MasterPassword() {
       }
     >
       <Title>Set a master password</Title>
-      <Caption className="pb-1">
-        It unlocks ChainKeep on this device. Your recovery phrase still works if you forget it.
-      </Caption>
-      <Field label="Master password">
+      <Caption className="pb-1">It unlocks ChainKeep on this device.</Caption>
+      <Field label="Password">
         <SecretInput value={password} onChange={(e) => setPassword(e.target.value)} />
       </Field>
       <div className="flex items-center gap-3 px-1">
@@ -257,7 +255,7 @@ export function MasterPassword() {
         </div>
         <span className="w-16 text-right text-xs text-subtle">{strengthLabels[score]}</span>
       </div>
-      <Field label="Repeat it">
+      <Field label="Repeat">
         <SecretInput value={repeat} onChange={(e) => setRepeat(e.target.value)} />
       </Field>
     </Screen>
@@ -281,8 +279,8 @@ export function FundAddress() {
         </Button>
       }
     >
-      <Title>Add test ETH to your vault</Title>
-      <Caption className="pb-1">Each change you save costs a little ETH.</Caption>
+      <Title>Add test ETH</Title>
+      <Caption className="pb-1">Saving a change costs a little ETH.</Caption>
       <FundPanel />
     </Screen>
   );

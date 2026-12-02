@@ -70,14 +70,13 @@ export function Unlock() {
               Unlock
             </Button>
             <Button size="lg" variant="ghost" onClick={() => nav.go('restore')}>
-              Forgot it? Use your recovery phrase
+              Use recovery phrase
             </Button>
           </>
         }
       >
         <div className="px-1 pb-4">
           <h1 className="text-[30px] leading-9 font-semibold tracking-tight">Unlock ChainKeep</h1>
-          <p className="mt-1 text-subtle">It locks after 15 minutes without use.</p>
         </div>
         <div className={cn(wrong && 'animate-shake')} onAnimationEnd={() => setWrong(false)}>
           <SecretInput
@@ -230,7 +229,6 @@ export function VaultList() {
       {rest.length === 0 && q && (
         <div className="px-1 pt-6">
           <p className="font-medium">Nothing matches "{query}"</p>
-          <Caption className="px-0 pt-1">Check the spelling, or add it as a new entry.</Caption>
           <Button variant="secondary" className="mt-4" onClick={() => nav.go('entry')}>
             <PlusIcon />
             Add entry
@@ -378,8 +376,8 @@ export function EntryView() {
               <DialogContent>
                 <DialogTitle>Hide {entry.title}?</DialogTitle>
                 <DialogDescription>
-                  It leaves your list and is no longer filled. Nothing on a blockchain can be
-                  deleted, so it stays in the log, encrypted, and you can unhide it later.
+                  A blockchain entry can't be deleted. It leaves your list, stays encrypted, and you
+                  can unhide it later.
                 </DialogDescription>
                 <DialogClose asChild>
                   <Button size="lg" onClick={hide}>
@@ -485,10 +483,10 @@ export function Conflict() {
       footer={
         <>
           <Button size="lg" onClick={() => resolve('Conflict resolved')}>
-            Keep selected version
+            Keep selected
           </Button>
           <Button size="lg" variant="ghost" onClick={() => resolve('Kept both as two entries')}>
-            Keep both as two entries
+            Keep both
           </Button>
         </>
       }
@@ -496,9 +494,7 @@ export function Conflict() {
       <h1 className="px-1 text-[22px] leading-7 font-semibold tracking-tight">
         Two devices changed this password
       </h1>
-      <Caption className="pb-1">
-        Both saved before they could sync. Keep the one that works.
-      </Caption>
+      <Caption className="pb-1">Keep the one that works.</Caption>
       <div role="radiogroup" aria-label="Version to keep" className="flex flex-col gap-3">
         {versions.map((v) => {
           const selected = v.id === pick;
@@ -571,16 +567,14 @@ export function Settings() {
         >
           {syncMessage(sync)}
         </Row>
-        <Row label="Changes saved to the chain">
+        <Row label="Changes saved">
           <span className="tabular-nums">{sync.saved}</span>
         </Row>
         <div className="flex flex-col gap-3 px-4 pt-3 pb-4">
           <div className="flex items-center gap-3">
             <div className="min-w-0 flex-1">
               <div className="text-[15px]">Compact vault</div>
-              <p className="text-[13px] text-subtle">
-                Saves the vault as one snapshot, so new devices load faster.
-              </p>
+              <p className="text-[13px] text-subtle">One snapshot, so new devices load faster.</p>
             </div>
             <Button
               variant="secondary"
@@ -594,7 +588,7 @@ export function Settings() {
         </div>
       </Group>
 
-      <Caption className="pt-2">Network</Caption>
+      <Caption className="pt-2">Chain</Caption>
       <Group>
         <Row label="Network">Local network</Row>
         <Row
@@ -668,7 +662,7 @@ export function HiddenEntries() {
   };
   const unhide = (entry: SampleEntry) => {
     sync.unhide(entry.id);
-    toast.success(`${entry.title} is back in your list`);
+    toast.success(`${entry.title} unhidden`);
   };
   return (
     <Screen top={<TopBar back title="Hidden entries" />}>
@@ -691,18 +685,14 @@ export function HiddenEntries() {
       ) : (
         <div className="px-1 pt-4">
           <p className="font-medium">Nothing is hidden</p>
-          <Caption className="px-0 pt-1">
-            Hide an entry from its page to take it out of your list.
-          </Caption>
         </div>
       )}
       <Caption className="pt-2">
-        Compacting leaves hidden entries out to save gas. This device can read older ones back from
-        the full log.
+        Compacting drops hidden entries. Older ones can be read back from the log.
       </Caption>
       <Button variant="secondary" className="self-start" disabled={searching} onClick={searchLog}>
         {searching ? <Spinner /> : <SearchIcon />}
-        {searching ? 'Reading the log' : 'Search the full log'}
+        {searching ? 'Reading the log' : 'Search the log'}
       </Button>
     </Screen>
   );

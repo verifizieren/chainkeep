@@ -15,12 +15,12 @@ export function CostEstimate({ gas }: { gas: bigint }) {
       {price.status === 'loading' && (
         <>
           <Spinner />
-          <span className="animate-pulse text-subtle">Getting current gas and ETH prices</span>
+          <span className="animate-pulse text-subtle">Getting prices</span>
         </>
       )}
       {price.status === 'error' && (
         <>
-          <span className="flex-1 text-subtle">Gas and ETH prices did not load.</span>
+          <span className="flex-1 text-subtle">Prices did not load.</span>
           <button
             type="button"
             onClick={price.refresh}
