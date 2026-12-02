@@ -31,7 +31,6 @@ import {
   Field,
   Group,
   IconButton,
-  Mark,
   Monogram,
   Row,
   Screen,
@@ -77,10 +76,7 @@ export function Unlock() {
         }
       >
         <div className="px-1 pb-4">
-          <Mark />
-          <h1 className="mt-5 text-[30px] leading-9 font-semibold tracking-tight">
-            Unlock ChainKeep
-          </h1>
+          <h1 className="text-[30px] leading-9 font-semibold tracking-tight">Unlock ChainKeep</h1>
           <p className="mt-1 text-subtle">It locks after 15 minutes without use.</p>
         </div>
         <div className={cn(wrong && 'animate-shake')} onAnimationEnd={() => setWrong(false)}>

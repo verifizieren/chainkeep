@@ -8,7 +8,6 @@ import {
   Caption,
   Field,
   Group,
-  Mark,
   Screen,
   SecretInput,
   Segmented,
@@ -49,8 +48,7 @@ export function Welcome() {
       }
     >
       <div className="px-1 pb-3">
-        <Mark />
-        <h1 className="mt-5 text-[30px] leading-9 font-semibold tracking-tight">ChainKeep</h1>
+        <h1 className="text-[30px] leading-9 font-semibold tracking-tight">ChainKeep</h1>
         <p className="mt-1 text-subtle">A password vault you hold yourself.</p>
       </div>
       <Group>

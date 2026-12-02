@@ -114,19 +114,6 @@ export function Caption({ children, className }: { children: ReactNode; classNam
   return <p className={cn('px-1 text-[13px] text-subtle', className)}>{children}</p>;
 }
 
-/** The logo, drawn as paths so it needs no font. Same shapes as assets/logo.svg. */
-export function Mark({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 48 48" role="img" aria-label="ChainKeep" className={cn('size-12', className)}>
-      <rect width="48" height="48" rx="14" className="fill-ink" />
-      <g fill="none" stroke="#fff" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M23.2 22.32a7 7 0 1 0 0 9.36" />
-        <path d="M30 14v20M36.5 20l-6.5 7.5 7 6.5" />
-      </g>
-    </svg>
-  );
-}
-
 /**
  * Onboarding progress as a chain seen from the side: one oval link per step,
  * joined by short edge-on links. Reached steps are ink, the rest are faint.
