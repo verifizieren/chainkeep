@@ -36,28 +36,23 @@ it handles two devices that edit at the same time. The extension will be
 written in TypeScript for Chrome and Firefox, a local blockchain is used during
 development, and the demo will run on the Sepolia test network.
 
-The project setup and the smart contract are finished:
+The project setup and the smart contract are finished. The repository has
+three parts: the contract, a shared library for all logic, and the extension.
+The extension loads in Chrome and Firefox but only shows a placeholder page so
+far. GitHub checks every change automatically for style and types, runs the
+contract and library tests, and builds the project.
 
-\begin{itemize}
-  \item The code repository has three parts: the contract, a shared library
-    for all logic, and the extension. The extension already loads in Chrome
-    and Firefox, but it only shows a placeholder page so far.
-  \item Every change to the code is checked automatically on GitHub: style,
-    types, contract tests, library tests and the build.
-  \item The smart contract is about 30 lines long. Each vault address has its
-    own numbered log, and a write is rejected if its number is not the next
-    one. This way two devices cannot overwrite each other. Fifteen tests cover
-    this behaviour.
-  \item One command starts a local blockchain and deploys the contract. Other
-    scripts send test money to a vault address and measure gas costs.
-\end{itemize}
+The smart contract is about 30 lines long. Each vault address has its own
+numbered log, and the contract rejects a write whose number is not the next
+one, so two devices cannot overwrite each other. Fifteen tests cover this. One
+command starts a local blockchain and deploys the contract, and two scripts
+send test money to a vault address and measure gas costs.
 
-We measured the gas costs on the local blockchain. The encryption is not
-written yet, so the sizes of the encrypted data are estimated from the planned
-format. The measured values are higher than our first estimates of 50,000 gas
-for a change and 400,000 for a snapshot of 30 passwords. Most of the cost comes
-from the size of the data sent with each transaction. On a test network these
-costs are free.
+We measured gas on the local blockchain. Since the encryption is not written
+yet, the sizes of the encrypted data are estimated from the planned format.
+The results are higher than our first estimates of 50,000 gas for a change and
+400,000 for a snapshot of 30 passwords, mostly because of the amount of data
+each transaction carries. On a test network these costs are free.
 
 \begin{tabular}{@{}l r@{}}
 \toprule
@@ -72,8 +67,8 @@ First import of 30 passwords as one snapshot & 513,630 \\
 \bottomrule
 \end{tabular}
 
-Importing as a snapshot is about 2.6 times cheaper than 30 single changes, so
-a snapshot is the better choice for the first import.
+A first import of 30 passwords costs about 2.6 times less as one snapshot than
+as 30 single changes.
 
 \section*{Goals}
 
