@@ -1,19 +1,9 @@
 // Sample data for the design prototype only. No real secrets: the words are
 // the public test mnemonic; addresses and passwords are made up.
-export type WriteState = 'confirmed' | 'pending' | 'conflict';
-
 export const testWords = [...Array<string>(23).fill('abandon'), 'art'];
 
 export const vaultAddress = '0x7E3a4C1b9F02d85A6c3E1b0D4f9A2c7B8e5D6f01';
 export const contractAddress = '0x5FbDB2315678afecb367f032d93F642f64180aa3';
-
-export const head = 41;
-export const writes: WriteState[] = [
-  ...Array<WriteState>(8).fill('confirmed'),
-  'conflict',
-  'pending',
-  'pending',
-];
 
 export interface SampleEntry {
   id: string;
@@ -21,7 +11,6 @@ export interface SampleEntry {
   origin: string;
   username: string;
   password: string;
-  state?: 'pending' | 'conflict';
   matchesTab?: boolean;
 }
 
@@ -40,7 +29,6 @@ export const entries: SampleEntry[] = [
     origin: 'account.proton.me',
     username: 'alex@proton.me',
     password: 'plum-Ladder-07-quartz',
-    state: 'pending',
   },
   {
     id: '3',
@@ -48,7 +36,6 @@ export const entries: SampleEntry[] = [
     origin: 'adam.unibas.ch',
     username: 'alex.muster',
     password: 'Nine-otter-52-cobalt',
-    state: 'conflict',
   },
   {
     id: '4',

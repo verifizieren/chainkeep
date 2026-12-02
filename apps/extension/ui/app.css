@@ -21,6 +21,16 @@
 
   --animate-link-pulse: link-pulse 1.6s ease-in-out infinite;
   --animate-shake: shake 0.3s ease-in-out;
+  --animate-border-run: border-run 1.5s linear infinite;
+
+  @keyframes border-run {
+    from {
+      stroke-dashoffset: 100;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
 
   @keyframes link-pulse {
     0%,

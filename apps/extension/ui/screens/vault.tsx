@@ -11,8 +11,7 @@ import {
   XIcon,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { ChainStrip } from '@/ui/components/ChainStrip';
-import { Badge } from '@/ui/components/ui/badge';
+import { SyncIcon, SyncStatus } from '@/ui/components/SyncStatus';
 import { Button } from '@/ui/components/ui/button';
 import {
   Dialog,
@@ -39,16 +38,10 @@ import {
   Segmented,
   TopBar,
 } from '@/ui/components/parts';
-import {
-  contractAddress,
-  entries,
-  head,
-  vaultAddress,
-  writes,
-  type SampleEntry,
-} from '@/ui/fixtures';
+import { contractAddress, entries, vaultAddress, type SampleEntry } from '@/ui/fixtures';
 import { mask, shortAddress } from '@/ui/lib/format';
 import { useNav } from '@/ui/lib/nav';
+import { statusOf, syncMessage, useSync } from '@/ui/lib/sync';
 import { cn } from '@/ui/lib/utils';
 
 export function Unlock() {
@@ -97,23 +90,33 @@ export function Unlock() {
   );
 }
 
+const statusLine = {
+  saving: 'Saving',
+  conflict: 'Two versions. Choose one',
+};
+
 function EntryRow({ entry }: { entry: SampleEntry }) {
   const nav = useNav();
+  const status = statusOf(useSync(), entry.id);
   return (
     <div className="group flex h-[60px] items-center pr-2 transition-colors duration-150 hover:bg-ink/[0.03]">
       <button
         type="button"
-        onClick={() => nav.go(entry.state === 'conflict' ? 'conflict' : 'entry')}
+        onClick={() => nav.go(status === 'conflict' ? 'conflict' : 'entry')}
         className="flex h-full min-w-0 flex-1 items-center gap-3 pl-3 text-left outline-none focus-visible:bg-ink/[0.05]"
       >
-        <Monogram name={entry.title} />
+        <Monogram name={entry.title} status={status} />
         <span className="min-w-0 flex-1">
-          <span className="flex items-center gap-2 text-[15px] font-medium">
-            <span className="truncate">{entry.title}</span>
-            {entry.state === 'pending' && <Badge variant="pending">Not sent yet</Badge>}
-            {entry.state === 'conflict' && <Badge variant="conflict">2 versions</Badge>}
+          <span className="block truncate text-[15px] font-medium">{entry.title}</span>
+          <span
+            key={status}
+            className={cn(
+              'block truncate text-[13px] animate-in fade-in duration-300',
+              status === 'conflict' ? 'text-conflict' : 'text-subtle',
+            )}
+          >
+            {status ? statusLine[status] : entry.username}
           </span>
-          <span className="block truncate text-[13px] text-subtle">{entry.username}</span>
         </span>
       </button>
       <span className="opacity-0 transition-opacity duration-150 group-focus-within:opacity-100 group-hover:opacity-100">
@@ -125,13 +128,16 @@ function EntryRow({ entry }: { entry: SampleEntry }) {
 
 export function VaultList() {
   const nav = useNav();
+  const sync = useSync();
   const [query, setQuery] = useState('');
   const q = query.trim().toLowerCase();
   const found = entries.filter((e) =>
     `${e.title} ${e.origin} ${e.username}`.toLowerCase().includes(q),
   );
   const match = q ? undefined : entries.find((e) => e.matchesTab);
-  const rest = found.filter((e) => e !== match);
+  // Conflicts need a decision, so they come first.
+  const urgent = (e: SampleEntry) => (sync.conflicts.includes(e.id) ? 0 : 1);
+  const rest = found.filter((e) => e !== match).sort((x, y) => urgent(x) - urgent(y));
   return (
     <Screen
       className="pt-1"
@@ -149,13 +155,8 @@ export function VaultList() {
               </>
             }
           >
-            <button
-              type="button"
-              onClick={() => nav.go('settings')}
-              className="flex h-9 min-w-0 flex-1 items-center rounded-full px-2 outline-none focus-visible:ring-2 focus-visible:ring-accent"
-            >
-              <ChainStrip brief writes={writes} head={head} />
-            </button>
+            <SyncStatus />
+            <span className="flex-1" />
           </TopBar>
           <div className="flex gap-2 px-5 pb-3">
             <label className="flex h-11 flex-1 items-center gap-2.5 rounded-full bg-surface px-4 transition-shadow duration-150 focus-within:ring-2 focus-within:ring-accent">
@@ -200,7 +201,7 @@ export function VaultList() {
                 onClick={() => nav.go('entry')}
                 className="flex h-full min-w-0 flex-1 items-center gap-3 pl-3 text-left outline-none focus-visible:bg-ink/[0.05]"
               >
-                <Monogram name={match.title} />
+                <Monogram name={match.title} status={statusOf(sync, match.id)} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[15px] font-medium">{match.title}</span>
                   <span className="block truncate text-[13px] text-subtle">{match.username}</span>
@@ -322,6 +323,7 @@ function Generator({ onUse }: { onUse: (password: string) => void }) {
 
 export function EntryView() {
   const nav = useNav();
+  const sync = useSync();
   const entry = entries[0];
   const [password, setPassword] = useState(entry?.password ?? '');
   const [shown, setShown] = useState(false);
@@ -329,7 +331,7 @@ export function EntryView() {
   if (!entry) return null;
 
   const save = () => {
-    toast.success('Saved. Sending to the chain');
+    sync.save(entry.id);
     nav.back();
   };
   const remove = () => {
@@ -446,8 +448,10 @@ const versions = [
 
 export function Conflict() {
   const nav = useNav();
+  const sync = useSync();
   const [pick, setPick] = useState('here');
   const resolve = (message: string) => {
+    sync.resolve('3');
     toast.success(message);
     nav.back();
   };
@@ -512,6 +516,7 @@ export function Conflict() {
 
 export function Settings() {
   const nav = useNav();
+  const sync = useSync();
   const [autoLock, setAutoLock] = useState<'5' | '15' | '60'>('15');
   return (
     <Screen top={<TopBar back title="Settings" />}>
@@ -527,11 +532,21 @@ export function Settings() {
         ]}
       />
 
-      <Caption className="pt-2">Vault log</Caption>
+      <Caption className="pt-2">Sync</Caption>
       <Group>
-        <div className="flex h-14 items-center justify-between px-4">
-          <ChainStrip writes={writes} head={head} />
-        </div>
+        <Row
+          label="Status"
+          action={
+            <span className="pr-2">
+              <SyncIcon />
+            </span>
+          }
+        >
+          {syncMessage(sync)}
+        </Row>
+        <Row label="Changes saved to the chain">
+          <span className="tabular-nums">{sync.saved}</span>
+        </Row>
         <div className="flex items-center gap-3 px-4 py-3">
           <p className="flex-1 text-[13px] text-subtle">
             Compacting saves the vault as one snapshot so new devices load faster. About 513,000

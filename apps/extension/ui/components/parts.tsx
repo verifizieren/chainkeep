@@ -6,6 +6,7 @@ import { Input } from '@/ui/components/ui/input';
 import { Tooltip } from '@/ui/components/ui/tooltip';
 import { cn } from '@/ui/lib/utils';
 import { useNav } from '@/ui/lib/nav';
+import type { EntryStatus } from '@/ui/lib/sync';
 
 /** One popup screen: optional top bar, scrolling body, pinned footer. */
 export function Screen({
@@ -151,17 +152,65 @@ export function Steps({ current, total = 5 }: { current: number; total?: number 
 }
 
 /** Letter tile for an entry. No favicons: fetching them would leak the site list. */
-export function Monogram({ name, className }: { name: string; className?: string }) {
+export function Monogram({
+  name,
+  status,
+  className,
+}: {
+  name: string;
+  /** Saving: a border segment travels around the tile. Conflict: a red dot. */
+  status?: EntryStatus;
+  className?: string;
+}) {
   return (
-    <span
-      aria-hidden
-      className={cn(
-        'grid size-10 shrink-0 place-content-center rounded-[14px] bg-canvas text-[15px] font-semibold',
-        className,
+    <span aria-hidden className="relative shrink-0">
+      <span
+        className={cn(
+          'grid size-10 place-content-center rounded-[14px] bg-canvas text-[15px] font-semibold',
+          className,
+        )}
+      >
+        {name.charAt(0).toUpperCase()}
+      </span>
+      {status === 'saving' && (
+        <svg
+          viewBox="0 0 46 46"
+          fill="none"
+          strokeWidth="2.5"
+          className="absolute -inset-[3px] size-[46px] animate-in fade-in duration-300"
+        >
+          <rect x="1.25" y="1.25" width="43.5" height="43.5" rx="16.5" className="stroke-ink/10" />
+          <rect
+            x="1.25"
+            y="1.25"
+            width="43.5"
+            height="43.5"
+            rx="16.5"
+            pathLength={100}
+            strokeDasharray="26 74"
+            strokeLinecap="round"
+            className="animate-border-run stroke-ink"
+          />
+        </svg>
       )}
-    >
-      {name.charAt(0).toUpperCase()}
+      {status === 'conflict' && (
+        <span className="absolute -top-1 -right-1 size-3.5 rounded-full bg-conflict ring-[3px] ring-surface animate-in zoom-in-50 duration-200" />
+      )}
     </span>
+  );
+}
+
+export function Spinner({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      fill="none"
+      strokeWidth="2"
+      className={cn('size-3.5 animate-spin', className)}
+    >
+      <circle cx="8" cy="8" r="6" className="stroke-ink/15" />
+      <path d="M8 2a6 6 0 0 1 6 6" strokeLinecap="round" className="stroke-ink" />
+    </svg>
   );
 }
 

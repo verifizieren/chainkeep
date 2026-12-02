@@ -2,6 +2,7 @@
 import { useMemo, useState, type FunctionComponent } from 'react';
 import { Toaster } from '@/ui/components/ui/sonner';
 import { NavProvider, type Nav, type ScreenName } from '@/ui/lib/nav';
+import { SyncProvider } from '@/ui/lib/sync';
 import { cn } from '@/ui/lib/utils';
 import {
   ConfirmWords,
@@ -47,17 +48,19 @@ export function App({ initial = 'welcome' }: { initial?: ScreenName }) {
   const Current = screens[current];
   return (
     <NavProvider value={nav}>
-      <div className="h-[580px] w-[360px] overflow-hidden bg-canvas">
-        <div
-          key={`${stack.length}-${current}`}
-          className={cn(
-            'animate-in fade-in duration-200',
-            forward ? 'slide-in-from-right-3' : 'slide-in-from-left-3',
-          )}
-        >
-          <Current />
+      <SyncProvider active={current === 'vault'}>
+        <div className="h-[580px] w-[360px] overflow-hidden bg-canvas">
+          <div
+            key={`${stack.length}-${current}`}
+            className={cn(
+              'animate-in fade-in duration-200',
+              forward ? 'slide-in-from-right-3' : 'slide-in-from-left-3',
+            )}
+          >
+            <Current />
+          </div>
         </div>
-      </div>
+      </SyncProvider>
       <Toaster />
     </NavProvider>
   );
