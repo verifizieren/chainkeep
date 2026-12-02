@@ -74,6 +74,8 @@ scripts/
   bench-replay.ts          CSV of replay time by number of events
 docs/
   report-notes.md          measurements and findings for the report
+  data/                    measurement CSVs
+  report/                  LaTeX status and final reports (build: pdflatex in this folder)
 ```
 
 Everything that can be tested without a browser lives in `packages/core`. The extension is a thin shell around it.

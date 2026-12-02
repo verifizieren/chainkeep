@@ -1,0 +1,113 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{parskip}
+
+\title{ChainKeep\\[0.3em]\large Status report}
+\author{Hrishi Budema \and Max Mendes Carvalho \and Gian Ledergerber \and Dehlen Thavarajah}
+\date{Personal Replication seminar, University of Basel\\2 December 2026}
+
+\begin{document}
+\maketitle
+
+\section*{Project}
+
+ChainKeep is a password wallet that runs as a browser extension. Each time a
+password is added, changed or deleted, the extension encrypts the change and
+stores it on a blockchain. The blockchain keeps these changes as a public,
+permanent log, and the extension rebuilds the vault by reading that log from
+the beginning or from the latest snapshot. A recovery phrase of 24 words is
+enough to restore the whole vault on a new device.
+
+The project is meant for one person with a small number of passwords. It does
+not need servers, and it does not depend on a company to keep the vault
+available. We do not aim for large scale.
+
+\section*{Current status}
+
+The design is written down in a specification. It describes how the keys are
+derived from the recovery phrase, how changes are encrypted and stored as
+events in a smart contract, how the extension loads the vault again, and how
+it handles two devices that edit at the same time. The extension will be
+written in TypeScript for Chrome and Firefox, a local blockchain is used during
+development, and the demo will run on the Sepolia test network.
+
+The project setup and the smart contract are finished:
+
+\begin{itemize}
+  \item The code repository has three parts: the contract, a shared library
+    for all logic, and the extension. The extension already loads in Chrome
+    and Firefox, but it only shows a placeholder page so far.
+  \item Every change to the code is checked automatically on GitHub: style,
+    types, contract tests, library tests and the build.
+  \item The smart contract is about 30 lines long. Each vault address has its
+    own numbered log, and a write is rejected if its number is not the next
+    one. This way two devices cannot overwrite each other. Fifteen tests cover
+    this behaviour.
+  \item One command starts a local blockchain and deploys the contract. Other
+    scripts send test money to a vault address and measure gas costs.
+\end{itemize}
+
+We measured the gas costs on the local blockchain. The encryption is not
+written yet, so the sizes of the encrypted data are estimated from the planned
+format. The measured values are higher than our first estimates of 50,000 gas
+for a change and 400,000 for a snapshot of 30 passwords. Most of the cost comes
+from the size of the data sent with each transaction. On a test network these
+costs are free.
+
+\begin{tabular}{@{}l r@{}}
+\toprule
+Operation & Gas \\
+\midrule
+One change & 43,850 \\
+20 changes in one transaction & 207,210 \\
+Snapshot of 30 passwords & 513,450 \\
+Snapshot of 100 passwords & 1,166,590 \\
+First import of 30 passwords, one transaction each & 1,332,737 \\
+First import of 30 passwords as one snapshot & 513,630 \\
+\bottomrule
+\end{tabular}
+
+Importing as a snapshot is about 2.6 times cheaper than 30 single changes, so
+a snapshot is the better choice for the first import.
+
+\section*{Goals}
+
+By the end of the seminar we want a working browser extension that can add,
+change and delete passwords, store every change on the blockchain, and restore
+the full vault on a second device from the recovery phrase alone. Changes made
+on two devices at the same time should be merged without losing data. We will
+measure the cost and loading time of the system and write them up in the final
+report, together with the privacy limits of storing encrypted data in public.
+
+\section*{Task distribution}
+
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{0.68\textwidth}@{}}
+\toprule
+Member & Responsibility \\
+\midrule
+Max Mendes Carvalho & Smart contract, connection to the blockchain, deployment on the test network \\
+Gian Ledergerber & Key derivation, encryption and the recovery phrase \\
+Dehlen Thavarajah & Browser extension and its user interface \\
+Hrishi Budema & Loading and syncing the vault, merging changes, cost and speed measurements \\
+\bottomrule
+\end{tabular}
+
+\section*{Next steps}
+
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{0.68\textwidth}@{}}
+\toprule
+Date & Planned result \\
+\midrule
+9 December & Key handling and encryption working on the local blockchain (the smart contract is already done) \\
+16 December & Final design and a first version of the extension \\
+January & Working prototype, measurements, final report, demo and code \\
+\bottomrule
+\end{tabular}
+
+\end{document}
