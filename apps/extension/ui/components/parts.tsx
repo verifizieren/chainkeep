@@ -126,8 +126,31 @@ export function Mark({ className }: { className?: string }) {
   );
 }
 
-/** Onboarding progress. The steps are a real sequence, so they are counted. */
-export function Steps({ current, total = 5 }: { current: number; total?: number }) {
+/**
+ * Onboarding progress as a chain seen from the side: one oval link per step,
+ * joined by short edge-on links. Reached steps are ink, the rest are faint.
+ * The steps are a real sequence, so they are counted.
+ */
+export function Steps({ current, total = 4 }: { current: number; total?: number }) {
+  const link = 30;
+  const pitch = 38;
+  const width = (total - 1) * pitch + link;
+  const steps = Array.from({ length: total }, (_, i) => i);
+  const reached = (i: number) => i < current;
+  const oval = (i: number) => (
+    <rect key={`o${i}`} x={i * pitch + 1.5} y={1.5} width={link - 3} height={13} rx={6.5} />
+  );
+  const joint = (i: number) => (
+    <rect
+      key={`j${i}`}
+      x={i * pitch + link - 7}
+      y={6}
+      width={pitch - link + 14}
+      height={4}
+      rx={2}
+    />
+  );
+  const joints = steps.slice(0, -1);
   return (
     <div
       role="progressbar"
@@ -137,16 +160,21 @@ export function Steps({ current, total = 5 }: { current: number; total?: number 
       aria-valuenow={current}
       className="flex flex-1 justify-center"
     >
-      {Array.from({ length: total }, (_, i) => (
-        <span
-          key={i}
-          className={cn(
-            'h-3 w-8 rounded-full border-[3px] transition-colors duration-300',
-            i > 0 && '-ml-1.5',
-            i < current ? 'border-ink bg-ink' : 'border-ink/15',
-          )}
-        />
-      ))}
+      <svg width={width} height={16} viewBox={`0 0 ${width} 16`} aria-hidden>
+        {/* Faint links first, so ink links draw over them where they meet. */}
+        <g className="text-[#d3d6db]">
+          <g fill="none" stroke="currentColor" strokeWidth={3}>
+            {steps.filter((i) => !reached(i)).map(oval)}
+          </g>
+          <g fill="currentColor">{joints.filter((i) => !reached(i + 1)).map(joint)}</g>
+        </g>
+        <g className="text-ink">
+          <g fill="none" stroke="currentColor" strokeWidth={3}>
+            {steps.filter(reached).map(oval)}
+          </g>
+          <g fill="currentColor">{joints.filter((i) => reached(i + 1)).map(joint)}</g>
+        </g>
+      </svg>
     </div>
   );
 }
