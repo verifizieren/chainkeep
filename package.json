@@ -9,18 +9,22 @@
   "scripts": {
     "build": "pnpm -r build",
     "test": "pnpm -r test",
-    "typecheck": "pnpm -r typecheck",
+    "typecheck": "pnpm -r typecheck && tsc -p scripts",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
     "gen:abi": "node scripts/gen-abi.ts",
-    "dev:chain": "node scripts/dev-chain.ts"
+    "dev:chain": "node scripts/dev-chain.ts",
+    "fund:anvil": "node scripts/fund.ts",
+    "measure:gas": "node scripts/measure-gas.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@types/node": "^22.20.7",
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.1.9",
     "prettier": "^3.10.1",
     "typescript": "~6.0.3",
-    "typescript-eslint": "^8.74.0"
+    "typescript-eslint": "^8.74.0",
+    "viem": "^2.58.8"
   }
 }

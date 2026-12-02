@@ -1,0 +1,10 @@
+scenario,count,payload_bytes_est,ct_bytes,txs,gas_used
+append_batch,1,350,542,1,43850
+append_batch,5,1218,1566,1,84780
+append_batch,10,2303,2590,1,125560
+append_batch,20,4473,4638,1,207210
+snapshot,10,2849,4126,1,186880
+snapshot,30,8309,12318,1,513450
+snapshot,100,27420,28702,1,1166590
+import_30_single_ops,30,10500,16260,30,1332737
+import_30_snapshot,30,8309,12318,1,513630

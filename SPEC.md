@@ -71,8 +71,8 @@ decentralized-passwortmanager/
 ├─ scripts/
 │  ├─ gen-abi.ts             # forge build → packages/core/src/abi.ts (pnpm gen:abi)
 │  ├─ dev-chain.ts           # pnpm dev:chain: anvil + deploy + gen-abi, checks config.ts
-│  ├─ fund.ts                # anvil: send ETH to a vault address
-│  ├─ measure-gas.ts         # CSV of gas per op/batch/snapshot size
+│  ├─ fund.ts                # anvil: send ETH to a vault address (pnpm fund:anvil)
+│  ├─ measure-gas.ts         # CSV of gas per op/batch/snapshot size (pnpm measure:gas)
 │  └─ bench-replay.ts        # CSV of replay time vs. number of events
 └─ docs/
    └─ report-notes.md        # measurements and findings for the report
@@ -350,7 +350,7 @@ CI (GitHub Actions): `forge test`, `pnpm -r test`, `pnpm -r build`, lint/typeche
 
 ## 11. Measurements (for the report)
 
-- `scripts/measure-gas.ts`: gas for `append` with 1, 5, 10, 20 ops per batch; `snapshot` for 10, 30, 100 entries; first import as 30 single ops vs one snapshot. Output CSV to `docs/data/`. Run on anvil and Sepolia.
+- `scripts/measure-gas.ts`: gas for `append` with 1, 5, 10, 20 ops per batch; `snapshot` for 10, 30, 100 entries; first import as 30 single ops vs one snapshot. Output CSV to `docs/data/`. Run on anvil and Sepolia. Until the envelope and codec exist (T2.3/T3.1), ciphertext sizes are modelled from SPEC 6.1 padding over synthetic payloads (JSON length as an upper bound for CBOR); calldata is random bytes so its cost is realistic.
 - `scripts/bench-replay.ts`: replay time for 10, 100, 500 events with and without a snapshot; with cold and warm cache.
 - Observer view: a script that lists what someone without keys sees for a vault address (timestamps, sizes, count of writes).
 
@@ -368,7 +368,7 @@ Each task is small, with a clear "done when". Do them in order inside a mileston
 
 - [x] **T1.1** `ChainKeep.sol` as in section 4 with forge tests from section 10. Done when `forge test` passes and `forge snapshot` is committed.
 - [x] **T1.2** `Deploy.s.sol`, `scripts/gen-abi.ts` writes `packages/core/src/abi.ts`, `config.ts` with anvil address and deploy block. `pnpm dev:chain` starts anvil and deploys.
-- [ ] **T1.3** `scripts/fund.ts` and a first `measure-gas.ts` on anvil.
+- [x] **T1.3** `scripts/fund.ts` and a first `measure-gas.ts` on anvil.
 
 ### M2 — Keys and envelope (Gian, by 9 Dec)
 
