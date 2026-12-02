@@ -11,7 +11,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const contracts = join(root, 'contracts');
 const net = networks.anvil;
 const port = new URL(net.rpcUrl).port;
-// anvil's first default account; it is unlocked, so no private key is needed.
+// anvil's first default account; anvil keeps it unlocked, so no key is needed.
 const deployer = '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266';
 
 async function rpc(method: string): Promise<unknown> {

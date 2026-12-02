@@ -1,5 +1,5 @@
 // Builds the contract and writes its ABI to packages/core/src/abi.ts.
-// Run: pnpm gen:abi   (Node strips the types; no build step needed)
+// Run: pnpm gen:abi
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';

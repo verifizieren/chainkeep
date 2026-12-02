@@ -1,11 +1,9 @@
 // Measures gas for append/snapshot on a fresh anvil and writes docs/data/gas-anvil.csv.
 // Run: pnpm measure:gas
 //
-// First version (T1.3): the envelope and codec are not written yet, so ciphertext
-// sizes follow SPEC 6.1 padding applied to synthetic payloads whose size is
-// estimated as JSON length (a slight overestimate of CBOR). The ciphertext bytes
-// themselves are random, so calldata costs match real ciphertext. Replace the size
-// model with the real envelope once T2.3/T3.1 exist.
+// Ciphertext sizes are estimated (SPEC 6.1 padding over synthetic payloads, JSON
+// length for CBOR) until the envelope exists (T2.3/T3.1). The bytes are random,
+// so calldata gas matches real ciphertext.
 import { execFileSync, spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -21,7 +19,7 @@ const outFile = join(root, 'docs', 'data', 'gas-anvil.csv');
 const PORT = 8546;
 const RPC = `http://127.0.0.1:${PORT}`;
 
-// ---- size model (SPEC 6.1/6.2/6.3) ----
+// Size model (SPEC 6.1 to 6.3)
 
 const FIELDS = ['title', 'url', 'username', 'password', 'notes'] as const;
 const OPS_PAD = 512;
@@ -75,7 +73,7 @@ function ctSize(payloadBytes: number, pad: number): number {
 
 const randomCt = (size: number): Hex => toHex(randomBytes(size));
 
-// ---- chain helpers ----
+// Chain helpers
 
 async function waitForRpc(): Promise<void> {
   for (let i = 0; i < 50; i++) {
@@ -112,9 +110,8 @@ async function main(): Promise<Row[]> {
   const transport = http(RPC);
   const pub = createPublicClient({ chain: foundry, transport });
 
-  // anvil's default accounts are unlocked, so no keys are needed. One per scenario
-  // keeps cold/warm storage controlled: deployer, warm owner, import-as-ops,
-  // import-as-snapshot.
+  // anvil's default accounts are unlocked. One account per scenario keeps cold and
+  // warm storage apart: deployer, warm owner, import as ops, import as snapshot.
   const accounts = await createWalletClient({ chain: foundry, transport }).getAddresses();
   const [DEPLOYER, WARM, IMPORT_OPS, IMPORT_SNAP] = accounts;
   if (!DEPLOYER || !WARM || !IMPORT_OPS || !IMPORT_SNAP) throw new Error('anvil needs 4 accounts');
@@ -145,7 +142,7 @@ async function main(): Promise<Row[]> {
 
   const rows: Row[] = [];
 
-  // Warm owner: first write (0 → 1) is excluded so the rows show steady-state cost.
+  // The warm owner's first write (seq 0) is not recorded, so rows show steady-state cost.
   await send(WARM, 'append', ctSize(opsPayloadSize(1), OPS_PAD));
 
   for (const n of [1, 5, 10, 20]) {
