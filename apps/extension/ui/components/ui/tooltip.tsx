@@ -14,7 +14,10 @@ function Tooltip({
   return (
     <TooltipPrimitive.Provider delayDuration={400}>
       <TooltipPrimitive.Root>
-        <TooltipPrimitive.Trigger asChild>{children}</TooltipPrimitive.Trigger>
+        {/* Hover only: opening on focus makes it pop up when a sheet hands focus back. */}
+        <TooltipPrimitive.Trigger asChild onFocus={(e) => e.preventDefault()}>
+          {children}
+        </TooltipPrimitive.Trigger>
         <TooltipPrimitive.Portal>
           <TooltipPrimitive.Content
             data-slot="tooltip-content"

@@ -13,6 +13,10 @@ export interface Sync {
   /** Vault balance in ETH. */
   balance: number;
   fund: (eth: number) => void;
+  /** Entry ids removed from the vault state but kept in this device's archive. */
+  hidden: string[];
+  hide: (id: string) => void;
+  unhide: (id: string) => void;
   save: (id: string) => void;
   resolve: (id: string) => void;
 }
@@ -24,6 +28,9 @@ const SyncContext = createContext<Sync>({
   saved: 41,
   balance: 0.0106,
   fund: () => {},
+  hidden: ['7'],
+  hide: () => {},
+  unhide: () => {},
   save: () => {},
   resolve: () => {},
 });
@@ -49,6 +56,7 @@ export function SyncProvider({ active, children }: { active: boolean; children: 
   const [conflicts, setConflicts] = useState<string[]>(['3']);
   const [saved, setSaved] = useState(41);
   const [balance, setBalance] = useState(0);
+  const [hidden, setHidden] = useState<string[]>(['7']);
 
   useEffect(() => {
     if (!active || saving.length === 0) return;
@@ -67,13 +75,23 @@ export function SyncProvider({ active, children }: { active: boolean; children: 
       saved,
       balance,
       fund: (eth) => setBalance((b) => b + eth),
+      hidden,
+      // Hiding and unhiding are both changes that go to the chain.
+      hide: (id) => {
+        setHidden((h) => (h.includes(id) ? h : [...h, id]));
+        setSaved((n) => n + 1);
+      },
+      unhide: (id) => {
+        setHidden((h) => h.filter((x) => x !== id));
+        save(id);
+      },
       save,
       resolve: (id) => {
         setConflicts((c) => c.filter((x) => x !== id));
         save(id);
       },
     };
-  }, [saving, conflicts, saved, balance]);
+  }, [saving, conflicts, saved, balance, hidden]);
 
   return <SyncContext.Provider value={value}>{children}</SyncContext.Provider>;
 }

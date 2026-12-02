@@ -13,7 +13,14 @@ import {
   ShowWords,
   Welcome,
 } from '@/ui/screens/onboarding';
-import { Conflict, EntryView, Settings, Unlock, VaultList } from '@/ui/screens/vault';
+import {
+  Conflict,
+  EntryView,
+  HiddenEntries,
+  Settings,
+  Unlock,
+  VaultList,
+} from '@/ui/screens/vault';
 
 export const screens: Record<ScreenName, FunctionComponent> = {
   welcome: Welcome,
@@ -28,6 +35,7 @@ export const screens: Record<ScreenName, FunctionComponent> = {
   conflict: Conflict,
   settings: Settings,
   addFunds: AddFunds,
+  hidden: HiddenEntries,
 };
 
 export function App({ initial = 'welcome' }: { initial?: ScreenName }) {

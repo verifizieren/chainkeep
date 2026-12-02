@@ -1,5 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import {
+  ArchiveIcon,
+  ArchiveRestoreIcon,
   EyeIcon,
   EyeOffIcon,
   LockIcon,
@@ -7,7 +9,6 @@ import {
   RefreshCwIcon,
   SearchIcon,
   SettingsIcon,
-  Trash2Icon,
   XIcon,
 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -36,6 +37,7 @@ import {
   Screen,
   SecretInput,
   Segmented,
+  Spinner,
   TopBar,
 } from '@/ui/components/parts';
 import { contractAddress, entries, vaultAddress, type SampleEntry } from '@/ui/fixtures';
@@ -136,10 +138,14 @@ export function VaultList() {
   const sync = useSync();
   const [query, setQuery] = useState('');
   const q = query.trim().toLowerCase();
-  const found = entries.filter((e) =>
+  const visible = entries.filter((e) => !sync.hidden.includes(e.id));
+  const matches = (e: SampleEntry) =>
+    `${e.title} ${e.origin} ${e.username}`.toLowerCase().includes(q);
+  const hiddenMatches = q ? entries.filter((e) => sync.hidden.includes(e.id) && matches(e)) : [];
+  const found = visible.filter((e) =>
     `${e.title} ${e.origin} ${e.username}`.toLowerCase().includes(q),
   );
-  const match = q ? undefined : entries.find((e) => e.matchesTab);
+  const match = q ? undefined : visible.find((e) => e.matchesTab);
   // Conflicts need a decision, so they come first.
   const urgent = (e: SampleEntry) => (sync.conflicts.includes(e.id) ? 0 : 1);
   const rest = found.filter((e) => e !== match).sort((x, y) => urgent(x) - urgent(y));
@@ -218,13 +224,14 @@ export function VaultList() {
           <Caption className="pt-1">All entries</Caption>
         </>
       )}
-      {rest.length > 0 ? (
+      {rest.length > 0 && (
         <Group>
           {rest.map((e) => (
             <EntryRow key={e.id} entry={e} />
           ))}
         </Group>
-      ) : (
+      )}
+      {rest.length === 0 && q && (
         <div className="px-1 pt-6">
           <p className="font-medium">Nothing matches "{query}"</p>
           <Caption className="px-0 pt-1">Check the spelling, or add it as a new entry.</Caption>
@@ -233,6 +240,19 @@ export function VaultList() {
             Add entry
           </Button>
         </div>
+      )}
+      {(q ? hiddenMatches.length > 0 : sync.hidden.length > 0) && (
+        <Button
+          variant="link"
+          size="sm"
+          className="self-start px-1"
+          onClick={() => nav.go('hidden')}
+        >
+          <ArchiveIcon className="size-3.5" />
+          {q
+            ? `${hiddenMatches.length} hidden ${hiddenMatches.length === 1 ? 'entry matches' : 'entries match'}`
+            : `Hidden entries (${sync.hidden.length})`}
+        </Button>
       )}
     </Screen>
   );
@@ -339,8 +359,11 @@ export function EntryView() {
     sync.save(entry.id);
     nav.back();
   };
-  const remove = () => {
-    toast.success(`${entry.title} deleted`);
+  const hide = () => {
+    sync.hide(entry.id);
+    toast.success(`${entry.title} hidden`, {
+      action: { label: 'Undo', onClick: () => sync.unhide(entry.id) },
+    });
     nav.back();
   };
 
@@ -352,24 +375,24 @@ export function EntryView() {
           actions={
             <Dialog>
               <DialogTrigger asChild>
-                <Button variant="danger" size="icon" aria-label="Delete entry">
-                  <Trash2Icon />
-                </Button>
+                <IconButton label="Hide entry">
+                  <ArchiveIcon />
+                </IconButton>
               </DialogTrigger>
               <DialogContent>
-                <DialogTitle>Delete {entry.title}?</DialogTitle>
+                <DialogTitle>Hide {entry.title}?</DialogTitle>
                 <DialogDescription>
-                  This removes the password from your vault on every device. Older versions stay in
-                  the on-chain log, still encrypted.
+                  It leaves your list and is no longer filled. Nothing on a blockchain can be
+                  deleted, so it stays in the log, encrypted, and you can unhide it later.
                 </DialogDescription>
                 <DialogClose asChild>
-                  <Button size="lg" className="bg-conflict hover:bg-conflict/90" onClick={remove}>
-                    Delete entry
+                  <Button size="lg" onClick={hide}>
+                    Hide entry
                   </Button>
                 </DialogClose>
                 <DialogClose asChild>
                   <Button size="lg" variant="ghost" className="-mt-2.5">
-                    Keep it
+                    Cancel
                   </Button>
                 </DialogClose>
               </DialogContent>
@@ -571,7 +594,7 @@ export function Settings() {
               Compact
             </Button>
           </div>
-          <CostEstimate gas={estimateSnapshotGas(entries.length)} />
+          <CostEstimate gas={estimateSnapshotGas(entries.length - sync.hidden.length)} />
         </div>
       </Group>
 
@@ -607,6 +630,18 @@ export function Settings() {
         </Row>
       </Group>
 
+      <Group>
+        <button
+          type="button"
+          onClick={() => nav.go('hidden')}
+          className="flex h-14 w-full items-center gap-3 px-4 text-left text-[15px] outline-none transition-colors duration-150 hover:bg-ink/[0.03] focus-visible:bg-ink/[0.05]"
+        >
+          <ArchiveIcon className="size-[18px] text-subtle" />
+          <span className="flex-1">Hidden entries</span>
+          <span className="text-subtle tabular-nums">{sync.hidden.length}</span>
+        </button>
+      </Group>
+
       <div className="flex flex-col gap-1.5 pt-2">
         <Button size="lg" variant="secondary" onClick={() => nav.go('unlock')}>
           <LockIcon />
@@ -619,6 +654,60 @@ export function Settings() {
           Remove vault from this device
         </Button>
       </div>
+    </Screen>
+  );
+}
+
+export function HiddenEntries() {
+  const sync = useSync();
+  const hidden = entries.filter((e) => sync.hidden.includes(e.id));
+  const [searching, setSearching] = useState(false);
+  // Prototype: the real search replays the whole log from the deploy block.
+  const searchLog = () => {
+    setSearching(true);
+    window.setTimeout(() => {
+      setSearching(false);
+      toast.success('No older hidden entries found');
+    }, 1800);
+  };
+  const unhide = (entry: SampleEntry) => {
+    sync.unhide(entry.id);
+    toast.success(`${entry.title} is back in your list`);
+  };
+  return (
+    <Screen top={<TopBar back title="Hidden entries" />}>
+      {hidden.length > 0 ? (
+        <Group>
+          {hidden.map((e) => (
+            <div key={e.id} className="flex h-[60px] items-center gap-3 pr-3 pl-3">
+              <Monogram name={e.title} className="text-subtle" />
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-[15px] font-medium">{e.title}</div>
+                <div className="truncate text-[13px] text-subtle">{e.username}</div>
+              </div>
+              <Button variant="secondary" size="sm" onClick={() => unhide(e)}>
+                <ArchiveRestoreIcon className="size-3.5" />
+                Unhide
+              </Button>
+            </div>
+          ))}
+        </Group>
+      ) : (
+        <div className="px-1 pt-4">
+          <p className="font-medium">Nothing is hidden</p>
+          <Caption className="px-0 pt-1">
+            Hide an entry from its page to take it out of your list.
+          </Caption>
+        </div>
+      )}
+      <Caption className="pt-2">
+        Compacting leaves hidden entries out to save gas. This device can read older ones back from
+        the full log.
+      </Caption>
+      <Button variant="secondary" className="self-start" disabled={searching} onClick={searchLog}>
+        {searching ? <Spinner /> : <SearchIcon />}
+        {searching ? 'Reading the log' : 'Search the full log'}
+      </Button>
     </Screen>
   );
 }

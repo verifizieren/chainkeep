@@ -6,7 +6,7 @@ Version 1, 1 December 2026. Source of truth for the prototype. Design background
 
 ChainKeep is a password wallet browser extension for one person and a few dozen passwords. The extension encrypts every change and appends it to a smart contract as an event. Any device with the 24-word recovery phrase rebuilds the vault by replaying the log. There are no servers.
 
-In scope: create/restore vault, add/edit/delete entries, sync across devices, conflict handling, on-demand snapshot ("Compact vault"), click-to-fill on exact origin, Sepolia demo, gas and replay-time measurements, a hook for Merkle-root anchoring.
+In scope: create/restore vault, add/edit/hide entries, sync across devices, conflict handling, on-demand snapshot ("Compact vault"), click-to-fill on exact origin, Sepolia demo, gas and replay-time measurements, a hook for Merkle-root anchoring.
 
 Out of scope: scale, sharing between users, mainnet, mobile, password import from other managers (nice to have), hiding write timing.
 
@@ -236,6 +236,16 @@ Entry version = `max(fieldSeq)`. `VaultStateWire` is the same structure, CBOR-en
 
 Replay is a deterministic fold. All conflict handling happens before sending (7.3), so every device that replays the same log ends up in the same state.
 
+### 6.4 Hidden entries
+
+Nothing on chain can be deleted, so the UI says "Hide" where the log says `delete`. The op and the tombstone are unchanged: a hidden entry leaves `entries`, and a snapshot does not carry it, so compacting does not pay gas for it.
+
+To show hidden entries and bring them back, each device keeps the last fields of every entry it saw deleted in `Cache.hidden` (7.1). This archive is local and is never sent.
+
+- Hide: send `delete`. When the delete is applied, move the entry's `EntryState` to `hidden[id]`.
+- Unhide: send `add` with the archived fields under a new id, then drop `hidden[id]`. The old tombstone stays.
+- A device that restores from words starts at the latest snapshot and has an empty archive. "Search the full log" replays every event from `deployBlock`, treating snapshots as ordinary state replacements, and collects each entry at the moment it is deleted. Reads are free; this is only slower.
+
 ## 7. Sync, replay and conflicts
 
 ### 7.1 Local cache
@@ -250,11 +260,12 @@ type Cache = {
   outbox: OutboxItem[]; // local edits not yet on chain, in order
   inflight?: { batchId: string; seq: number; txHash: Hex; ops: OutboxItem[] };
   notices: Notice[]; // e.g. "delete skipped because entry changed elsewhere"
+  hidden: Record<EntryId, EntryState>; // entries this device saw deleted, see 6.4
 };
 type OutboxItem = { op: Op; localBase?: EntryState }; // localBase: entry as the user saw it, never sent
 ```
 
-The UI shows the local view: `synced` with the outbox applied on top. Deleting the cache loses only unsent edits.
+The UI shows the local view: `synced` with the outbox applied on top. Deleting the cache loses unsent edits and the hidden archive; the archive can be rebuilt from the log (6.4).
 
 ### 7.2 `sync()`
 
@@ -318,10 +329,10 @@ Permissions: `storage`, `alarms`, `activeTab`, `scripting`. Host permissions: th
 5. Master password: entered twice, at least 10 characters, strength hint.
 6. Fund address: vault address, copy button, balance. Anvil: "Fund (dev)" button. Sepolia: faucet hint and a note not to fund from a personal wallet. Continues when balance > 0.
 7. Unlock: master password, "Forgot? Restore from words".
-8. Vault list: search, entries sorted by title, "Fill" button for entries matching the current tab origin, "+ Add". Status badge: `Synced` / `N pending` / `Offline` / `N conflicts`.
-9. Entry view/edit: title, URL, username, password (reveal, copy, generate 20 chars), notes. Delete with confirm.
-10. Conflicts: original and conflict copy side by side, "Keep this one" (deletes the other) or "Keep both".
-11. Settings: auto-lock minutes, network and contract address, vault address with explorer link, ETH balance with its CHF value and an Add funds screen, Compact vault (with gas estimate and what it would cost in CHF on Ethereum at current prices), export (encrypted JSON of the synced state), lock, "Remove vault from this device".
+8. Vault list: search, entries sorted by title with conflicts first, "Fill" button for entries matching the current tab origin, "+ Add", link to hidden entries. One status line: everything saved, saving N changes, offline, or N conflicts to resolve. A saving or conflicted entry shows it on its own row.
+9. Entry view/edit: title, URL, username, password (reveal, copy, generate 20 chars), notes. Hide with confirm and undo (6.4).
+10. Conflicts: pick the original or the conflict copy and keep it (the other is hidden), or "Keep both".
+11. Settings: auto-lock minutes, network and contract address, vault address with explorer link, ETH balance with its CHF value and an Add funds screen, Compact vault (with gas estimate and what it would cost in CHF on Ethereum at current prices), export (encrypted JSON of the synced state), lock, "Remove vault from this device". Hidden entries: list with "Unhide", and "Search the full log" (6.4).
 
 ## 9. Anchoring (integration point only)
 
@@ -400,7 +411,7 @@ Each task is small and has a "done when". Do tasks in order within a milestone; 
 ### M6: End-to-end MVP (January weeks 1 and 2)
 
 - [ ] **T6.1** Background runs `sync`/`flush` on alarms, unlock and popup open; status badge.
-- [ ] **T6.2** Vault list, entry view/edit, delete, password generator.
+- [ ] **T6.2** Vault list, entry view/edit, hide and unhide with the hidden archive (6.4), password generator.
 - [ ] **T6.3** Conflicts screen and notices.
 - [ ] **T6.4** Restore flow on a second browser profile. Done when an entry added in profile A appears in profile B after restore, and edits in both converge.
 - [ ] **T6.5** `docs/manual-test.md` written and passed on Chrome and Firefox.
