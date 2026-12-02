@@ -1,0 +1,39 @@
+body {
+  background: #d9ddd6;
+}
+
+.frames {
+  padding: 32px;
+}
+
+.frames__group + .frames__group {
+  margin-top: 40px;
+}
+
+.frames__group-name {
+  margin: 0 0 16px;
+  font-size: var(--size-title);
+}
+
+.frames__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px;
+}
+
+.frames__frame {
+  margin: 0;
+}
+
+.frames__label {
+  margin-bottom: 8px;
+  font-size: var(--size-small);
+  color: var(--graphite);
+}
+
+.frames__frame .screen {
+  border-radius: 8px;
+  box-shadow:
+    0 1px 0 rgb(27 42 74 / 0.12),
+    0 8px 24px rgb(27 42 74 / 0.12);
+}
