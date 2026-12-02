@@ -30,7 +30,7 @@ export function FundPanel() {
   };
   const add = () => {
     sync.fund(eth);
-    toast.success(`${formatEth(eth)} of test ETH added`);
+    toast.success(`${Number(eth.toFixed(4))} test ETH added`);
   };
 
   return (
@@ -73,7 +73,7 @@ export function FundPanel() {
       <div className="flex flex-col gap-3 rounded-3xl bg-surface p-4">
         {price.status === 'error' ? (
           <div className="flex h-12 items-center justify-between text-[13px] text-subtle">
-            CHF price did not load.
+            The CHF price did not load.
             <button
               type="button"
               onClick={price.refresh}
@@ -126,7 +126,7 @@ export function FundPanel() {
           disabled={price.status === 'loading' || (price.status === 'ready' && !valid)}
           onClick={add}
         >
-          {price.status === 'error' ? `Add ${formatEth(fallbackEth)} of test ETH` : 'Add test ETH'}
+          {price.status === 'error' ? `Add ${fallbackEth} test ETH` : 'Add test ETH'}
         </Button>
       </div>
     </>

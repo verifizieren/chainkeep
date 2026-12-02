@@ -20,7 +20,7 @@ export function CostEstimate({ gas }: { gas: bigint }) {
       )}
       {price.status === 'error' && (
         <>
-          <span className="flex-1 text-subtle">Current prices did not load.</span>
+          <span className="flex-1 text-subtle">Gas and ETH prices did not load.</span>
           <button
             type="button"
             onClick={price.refresh}
