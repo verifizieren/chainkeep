@@ -39,7 +39,10 @@ import {
   TopBar,
 } from '@/ui/components/parts';
 import { contractAddress, entries, vaultAddress, type SampleEntry } from '@/ui/fixtures';
-import { mask, shortAddress } from '@/ui/lib/format';
+import { formatChf, formatEth, mask, shortAddress } from '@/ui/lib/format';
+import { usePricing } from '@/ui/lib/pricing';
+import { CostEstimate } from '@/ui/components/CostEstimate';
+import { estimateSnapshotGas, ethToChf } from '@chainkeep/core';
 import { useNav } from '@/ui/lib/nav';
 import { statusOf, syncMessage, useSync } from '@/ui/lib/sync';
 import { cn } from '@/ui/lib/utils';
@@ -521,6 +524,7 @@ export function Conflict() {
 export function Settings() {
   const nav = useNav();
   const sync = useSync();
+  const price = usePricing();
   const [autoLock, setAutoLock] = useState<'5' | '15' | '60'>('15');
   return (
     <Screen top={<TopBar back title="Settings" />}>
@@ -551,25 +555,44 @@ export function Settings() {
         <Row label="Changes saved to the chain">
           <span className="tabular-nums">{sync.saved}</span>
         </Row>
-        <div className="flex items-center gap-3 px-4 py-3">
-          <p className="flex-1 text-[13px] text-subtle">
-            Compacting saves the vault as one snapshot, so new devices load faster. It costs about
-            513,000 gas.
-          </p>
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => toast.success('Snapshot sent to the chain')}
-          >
-            Compact
-          </Button>
+        <div className="flex flex-col gap-3 px-4 pt-3 pb-4">
+          <div className="flex items-center gap-3">
+            <div className="min-w-0 flex-1">
+              <div className="text-[15px]">Compact vault</div>
+              <p className="text-[13px] text-subtle">
+                Saves the vault as one snapshot, so new devices load faster.
+              </p>
+            </div>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => toast.success('Snapshot sent to the chain')}
+            >
+              Compact
+            </Button>
+          </div>
+          <CostEstimate gas={estimateSnapshotGas(entries.length)} />
         </div>
       </Group>
 
       <Caption className="pt-2">Network</Caption>
       <Group>
         <Row label="Network">Local network</Row>
-        <Row label="Balance">9.98 ETH</Row>
+        <Row
+          label="Balance"
+          action={
+            <Button variant="secondary" size="sm" onClick={() => nav.go('addFunds')}>
+              Add funds
+            </Button>
+          }
+        >
+          <span className="tabular-nums">{formatEth(sync.balance)}</span>
+          {price.status === 'ready' && (
+            <span className="pl-2 text-[13px] text-subtle tabular-nums">
+              {formatChf(ethToChf(sync.balance, price.pricing))}
+            </span>
+          )}
+        </Row>
         <Row label="Vault address" action={<CopyButton value={vaultAddress} what="Address" />}>
           <span className="font-mono text-sm">{shortAddress(vaultAddress)}</span>
         </Row>

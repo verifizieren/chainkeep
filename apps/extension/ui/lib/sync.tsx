@@ -10,6 +10,9 @@ export interface Sync {
   conflicts: string[];
   /** Number of changes the chain has confirmed. */
   saved: number;
+  /** Vault balance in ETH. */
+  balance: number;
+  fund: (eth: number) => void;
   save: (id: string) => void;
   resolve: (id: string) => void;
 }
@@ -19,6 +22,8 @@ const SyncContext = createContext<Sync>({
   saving: ['2'],
   conflicts: ['3'],
   saved: 41,
+  balance: 9.98,
+  fund: () => {},
   save: () => {},
   resolve: () => {},
 });
@@ -43,6 +48,7 @@ export function SyncProvider({ active, children }: { active: boolean; children: 
   const [saving, setSaving] = useState<string[]>(['2']);
   const [conflicts, setConflicts] = useState<string[]>(['3']);
   const [saved, setSaved] = useState(41);
+  const [balance, setBalance] = useState(0);
 
   useEffect(() => {
     if (!active || saving.length === 0) return;
@@ -59,13 +65,15 @@ export function SyncProvider({ active, children }: { active: boolean; children: 
       saving,
       conflicts,
       saved,
+      balance,
+      fund: (eth) => setBalance((b) => b + eth),
       save,
       resolve: (id) => {
         setConflicts((c) => c.filter((x) => x !== id));
         save(id);
       },
     };
-  }, [saving, conflicts, saved]);
+  }, [saving, conflicts, saved, balance]);
 
   return <SyncContext.Provider value={value}>{children}</SyncContext.Provider>;
 }

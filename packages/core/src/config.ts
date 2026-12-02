@@ -34,3 +34,15 @@ export type NetworkName = keyof typeof networks;
 export function getNetwork(name: NetworkName): NetworkConfig {
   return networks[name];
 }
+
+/**
+ * Public, keyless sources for cost estimates in CHF. Both are plain reads and
+ * no vault data is sent to either. Mainnet is only used as a price reference;
+ * ChainKeep itself runs on test networks.
+ */
+export const pricingSources = {
+  /** Coinbase spot price, `{ data: { amount } }` in CHF per ETH. */
+  chfPerEth: 'https://api.coinbase.com/v2/prices/ETH-CHF/spot',
+  /** Ethereum mainnet JSON-RPC, for `eth_gasPrice`. */
+  mainnetRpc: 'https://ethereum-rpc.publicnode.com',
+} as const;

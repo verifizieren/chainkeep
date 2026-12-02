@@ -24,6 +24,7 @@ const groups: { name: string; frames: [string, ScreenName][] }[] = [
       ['Entry', 'entry'],
       ['Conflict', 'conflict'],
       ['Settings', 'settings'],
+      ['Add funds', 'addFunds'],
     ],
   },
 ];

@@ -5,6 +5,7 @@ import { NavProvider, type Nav, type ScreenName } from '@/ui/lib/nav';
 import { SyncProvider } from '@/ui/lib/sync';
 import { cn } from '@/ui/lib/utils';
 import {
+  AddFunds,
   ConfirmWords,
   FundAddress,
   MasterPassword,
@@ -26,6 +27,7 @@ export const screens: Record<ScreenName, FunctionComponent> = {
   entry: EntryView,
   conflict: Conflict,
   settings: Settings,
+  addFunds: AddFunds,
 };
 
 export function App({ initial = 'welcome' }: { initial?: ScreenName }) {

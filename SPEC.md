@@ -25,6 +25,7 @@ Deliverables (January): code, demo on Sepolia, report.
 | Encoding        | CBOR via `cborg`                                                                                 |
 | Tests           | forge test, vitest, anvil for integration. Node 22.18+ (WebCrypto, runs `scripts/*.ts` directly) |
 | Package manager | pnpm workspaces                                                                                  |
+| Prices          | Coinbase spot price (ETH in CHF) and a public mainnet RPC (gas price); keyless reads for display |
 
 ## 3. Repository layout
 
@@ -320,7 +321,7 @@ Permissions: `storage`, `alarms`, `activeTab`, `scripting`. Host permissions: th
 8. Vault list: search, entries sorted by title, "Fill" button for entries matching the current tab origin, "+ Add". Status badge: `Synced` / `N pending` / `Offline` / `N conflicts`.
 9. Entry view/edit: title, URL, username, password (reveal, copy, generate 20 chars), notes. Delete with confirm.
 10. Conflicts: original and conflict copy side by side, "Keep this one" (deletes the other) or "Keep both".
-11. Settings: auto-lock minutes, network and contract address, vault address with explorer link, ETH balance, Compact vault (with gas estimate), export (encrypted JSON of the synced state), lock, "Remove vault from this device".
+11. Settings: auto-lock minutes, network and contract address, vault address with explorer link, ETH balance with its CHF value and an Add funds screen, Compact vault (with gas estimate and what it would cost in CHF on Ethereum at current prices), export (encrypted JSON of the synced state), lock, "Remove vault from this device".
 
 ## 9. Anchoring (integration point only)
 

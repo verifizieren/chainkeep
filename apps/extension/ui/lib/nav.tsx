@@ -11,7 +11,8 @@ export type ScreenName =
   | 'vault'
   | 'entry'
   | 'conflict'
-  | 'settings';
+  | 'settings'
+  | 'addFunds';
 
 export interface Nav {
   go: (screen: ScreenName) => void;

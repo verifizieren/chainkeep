@@ -1,26 +1,24 @@
 import { useState } from 'react';
 import { CheckIcon, EyeIcon, KeyRoundIcon, LinkIcon, ShieldCheckIcon } from 'lucide-react';
-import { toast } from 'sonner';
 import { Button } from '@/ui/components/ui/button';
 import { Checkbox } from '@/ui/components/ui/checkbox';
 import { Input } from '@/ui/components/ui/input';
 import { Textarea } from '@/ui/components/ui/textarea';
 import {
   Caption,
-  CopyButton,
   Field,
   Group,
   Mark,
-  Row,
   Screen,
   SecretInput,
   Segmented,
   Steps,
   TopBar,
 } from '@/ui/components/parts';
-import { testWords, vaultAddress } from '@/ui/fixtures';
-import { shortAddress } from '@/ui/lib/format';
+import { testWords } from '@/ui/fixtures';
 import { useNav } from '@/ui/lib/nav';
+import { useSync } from '@/ui/lib/sync';
+import { FundPanel } from '@/ui/components/FundPanel';
 import { cn } from '@/ui/lib/utils';
 
 function Title({ children }: { children: string }) {
@@ -270,11 +268,7 @@ export function MasterPassword() {
 
 export function FundAddress() {
   const nav = useNav();
-  const [balance, setBalance] = useState(0);
-  const fund = () => {
-    setBalance(10);
-    toast.success('10 test ETH added');
-  };
+  const sync = useSync();
   return (
     <Screen
       top={
@@ -284,39 +278,31 @@ export function FundAddress() {
         </TopBar>
       }
       footer={
-        <Button size="lg" disabled={balance === 0} onClick={() => nav.go('vault')}>
+        <Button size="lg" disabled={sync.balance === 0} onClick={() => nav.go('vault')}>
           Open vault
         </Button>
       }
     >
       <Title>Add test ETH to your vault</Title>
-      <Caption className="pb-1">Each change you save costs a little ETH. Test ETH is free.</Caption>
-      <Group>
-        <div className="flex items-end justify-between gap-3 px-4 pt-4 pb-3">
-          <div>
-            <div className="text-xs text-subtle">Balance</div>
-            <div className="text-[30px] leading-9 font-semibold tracking-tight tabular-nums">
-              <span
-                key={balance}
-                className="inline-block animate-in fade-in slide-in-from-bottom-2"
-              >
-                {balance}
-              </span>{' '}
-              <span className="text-faint">ETH</span>
-            </div>
-          </div>
-          <Button variant="secondary" size="sm" onClick={fund}>
-            Add 10 test ETH
-          </Button>
-        </div>
-        <Row label="Vault address" action={<CopyButton value={vaultAddress} what="Address" />}>
-          <span className="font-mono text-sm">{shortAddress(vaultAddress)}</span>
-        </Row>
-      </Group>
-      <Caption>
-        On Sepolia, get test ETH from a faucet. Sending it from your own wallet publicly links that
-        wallet to this vault.
-      </Caption>
+      <Caption className="pb-1">Each change you save costs a little ETH.</Caption>
+      <FundPanel />
+    </Screen>
+  );
+}
+
+/** The same panel after onboarding, reached from Settings. */
+export function AddFunds() {
+  const nav = useNav();
+  return (
+    <Screen
+      top={<TopBar back title="Add funds" />}
+      footer={
+        <Button size="lg" onClick={nav.back}>
+          Done
+        </Button>
+      }
+    >
+      <FundPanel />
     </Screen>
   );
 }
