@@ -75,7 +75,7 @@ scripts/
 docs/
   report-notes.md          measurements and findings for the report
   data/                    measurement CSVs
-  presentation/            LaTeX status report for the seminar presentation (build: pdflatex in this folder)
+  presentation/            LaTeX status report and slides (build: pdflatex in this folder)
 ```
 
 Everything that can be tested without a browser lives in `packages/core`. The extension is a thin shell around it.
