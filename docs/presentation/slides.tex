@@ -1,140 +1,141 @@
-\documentclass[aspectratio=169,11pt]{beamer}
+\documentclass[aspectratio=169,12pt,t]{beamer}
 \usepackage[T1]{fontenc}
-\usepackage{lmodern}
+\usepackage[utf8]{inputenc}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
 \usepackage{booktabs}
 \usepackage{array}
-\usepackage{tikz}
-\usetikzlibrary{positioning,arrows.meta}
 
-\usetheme{default}
+% Plain black on white, nothing else
 \setbeamertemplate{navigation symbols}{}
-\setbeamertemplate{footline}[frame number]
-\setbeamerfont{frametitle}{series=\bfseries}
-\definecolor{ck}{RGB}{30,80,140}
-\setbeamercolor{frametitle}{fg=ck}
-\setbeamercolor{title}{fg=ck}
-\setbeamercolor{itemize item}{fg=ck}
+\setbeamercolor{normal text}{fg=black,bg=white}
+\setbeamercolor{structure}{fg=black}
+\setbeamercolor{frametitle}{fg=black,bg=white}
+\setbeamercolor{title}{fg=black}
+\setbeamerfont{frametitle}{size=\LARGE,series=\bfseries}
+\setbeamerfont{title}{size=\Huge,series=\bfseries}
+\setbeamertemplate{itemize items}{\textendash}
+\setbeamertemplate{enumerate items}[default]
+\addtobeamertemplate{frametitle}{}{\vspace{0.8em}}
+\setbeamertemplate{footline}{\hfill\insertframenumber\hspace{1.5em}\vspace{1em}}
+\setlength{\parskip}{0.4em}
+\addtolength{\leftmargini}{-0.6em}
 
 \title{ChainKeep}
-\subtitle{Status report}
-\author{Hrishi Budema \and Max Mendes Carvalho \and Gian Ledergerber \and Dehlen Thavarajah}
-\date{Personal Replication seminar, University of Basel\\2 December 2026}
+\subtitle{A personal password wallet on a blockchain}
+\author{Hrishi Budema, Max Mendes Carvalho, Gian Ledergerber, Dehlen Thavarajah}
+\institute{Personal Replication seminar, University of Basel}
+\date{Status report, 2 December 2026}
+
+\setbeamertemplate{title page}{%
+  \vspace*{3em}
+  {\usebeamerfont{title}\inserttitle\par}
+  \vspace{0.6em}
+  {\Large\insertsubtitle\par}
+  \vspace{3em}
+  {\small\insertauthor\par\vspace{0.3em}\insertinstitute\par\vspace{0.3em}\insertdate\par}
+}
 
 \begin{document}
 
-\begin{frame}
+\begin{frame}[plain]
   \titlepage
 \end{frame}
 
-\begin{frame}{What ChainKeep is}
+\begin{frame}{Cloud password managers}
   \begin{itemize}
-    \item A password wallet that runs as a browser extension.
-    \item Every add, change or delete is encrypted and stored on a blockchain
-      as a public, permanent log.
-    \item The extension rebuilds the vault by reading that log, from the start
-      or from the latest snapshot.
-    \item A 24-word recovery phrase restores the whole vault on a new device.
-    \item Made for one person with a few dozen passwords. No servers, no
-      company that has to keep the vault available.
+    \item One company holds every vault, which makes it an obvious target.
+    \item A single breach leaks all vaults at once.
+    \item Stolen vaults can be cracked offline if the master password is weak.
+    \item You depend on the company's prices, uptime and survival.
   \end{itemize}
+  \vspace{1em}
+  We want passwords that sync across devices with no company in between.
+\end{frame}
+
+\begin{frame}{Our idea}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{What it is}
+      \begin{itemize}
+        \item A password wallet in the browser
+        \item Every change is encrypted and stored on a blockchain
+        \item A recovery phrase brings the vault back on any device
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{Scope}
+      \begin{itemize}
+        \item One person with a small number of passwords
+        \item No servers for us or the user to run
+        \item A test network for the demo
+      \end{itemize}
+    \end{column}
+  \end{columns}
 \end{frame}
 
 \begin{frame}{How it works}
-  \centering
-  \begin{tikzpicture}[
-      box/.style={draw=ck, thick, rounded corners, align=center,
-        minimum width=3.2cm, minimum height=1.3cm, font=\small},
-      arr/.style={-{Stealth}, thick, ck}]
-    \node[box] (a) {Device A\\encrypts the change};
-    \node[box, right=1.6cm of a] (c) {Smart contract\\numbered log\\per vault address};
-    \node[box, right=1.6cm of c] (b) {Device B\\reads and decrypts\\the log};
-    \draw[arr] (a) -- node[above, font=\scriptsize] {write \#n} (c);
-    \draw[arr] (c) -- node[above, font=\scriptsize] {read log} (b);
-    \node[box, below=1.1cm of a, minimum width=3.2cm] (w) {24 words};
-    \node[box, below=1.1cm of c] (k) {account (signs)\\+ AES key (encrypts)};
-    \draw[arr] (w) -- (k);
-  \end{tikzpicture}
-
-  \vspace{1em}
-  \small The chain only sees encrypted data: no URLs, usernames or entry names.
+  \begin{enumerate}
+    \item The browser extension holds your keys and passwords.
+    \item Each change is encrypted and sent to our smart contract.
+    \item The blockchain keeps a public, permanent log of these changes.
+    \item On a new device you enter your recovery phrase and the extension rebuilds the vault from the log.
+    \item A fingerprint of the log is also saved on a public blockchain, so tampering would show.
+  \end{enumerate}
 \end{frame}
 
-\begin{frame}{Current status}
-  The design is written down, and the project setup and smart contract are done.
+\begin{frame}{Keys}
   \begin{itemize}
-    \item Repository with three parts: contract, shared library for all logic,
-      and the extension (loads in Chrome and Firefox, placeholder page so far).
-    \item GitHub checks every change: style, types, tests and build.
-    \item Smart contract of about 30 lines. It rejects a write whose number is
-      not the next one, so two devices cannot overwrite each other. 15 tests.
-    \item One command starts a local blockchain and deploys the contract.
-      Scripts send test money and measure gas.
+    \item Everything starts from a recovery phrase of 24 words, which produces a seed.
+    \item From the seed we derive a signing key, which identifies your vault on the blockchain.
+    \item A second key, also from the seed, encrypts every password.
+    \item A master password locks the seed on each device.
+  \end{itemize}
+  \vspace{1em}
+  No key ever leaves the extension.
+\end{frame}
+
+\begin{frame}{Every change is one event}
+  \begin{itemize}
+    \item Several edits can go out together in one transaction.
+    \item A snapshot stores the whole vault in one event, and we only make one when you ask for it.
+    \item To load the vault, the extension reads the latest snapshot and every event after it.
+    \item If two devices edit at the same time, the extension merges their changes.
   \end{itemize}
 \end{frame}
 
-\begin{frame}{Gas measurements (local blockchain)}
-  \centering
-  \begin{tabular}{@{}l r@{}}
-    \toprule
-    Operation & Gas \\
-    \midrule
-    One change & 43,850 \\
-    20 changes in one transaction & 207,210 \\
-    Snapshot of 30 passwords & 513,450 \\
-    Snapshot of 100 passwords & 1,166,590 \\
-    First import of 30 passwords, one transaction each & 1,332,737 \\
-    First import of 30 passwords as one snapshot & 513,630 \\
-    \bottomrule
+\begin{frame}{What does it cost?}
+  \renewcommand{\arraystretch}{1.5}
+  \begin{tabular}{@{}l >{\raggedright\arraybackslash}p{0.62\textwidth}@{}}
+    \textbf{43,850 gas} & for one change (we estimated 50,000) \\
+    \textbf{513,450 gas} & for a snapshot of 30 passwords (we estimated 400,000) \\
+    \textbf{2.6 times less} & to import 30 passwords as one snapshot instead of 30 changes \\
+    \textbf{Nothing} & on a test network \\
+    \textbf{About 13 dollars a year} & on real Ethereum, which is outside our scope \\
   \end{tabular}
-
   \vspace{1em}
-  \raggedright\small
-  Data sizes are estimated until the encryption is written. A change costs a
-  little less than our first estimate of 50,000 gas, a snapshot of 30 more than
-  400,000. Importing as one snapshot is about 2.6 times cheaper. On a test
-  network all of this is free.
+
+  Measured on a local blockchain. The data sizes are estimated until the
+  encryption is written, and the yearly cost is still our earlier estimate.
 \end{frame}
 
-\begin{frame}{Goals}
-  By the end of the seminar:
+\begin{frame}{Challenges}
   \begin{itemize}
-    \item A working extension that adds, changes and deletes passwords and
-      stores every change on the blockchain.
-    \item Restore the full vault on a second device from the recovery phrase
-      alone.
-    \item Merge changes made on two devices at the same time without losing
-      data.
-    \item Measure cost and loading time, and write up the privacy limits of
-      storing encrypted data in public.
+    \item Padding hides how big each change is, but anyone can still see when it happens.
+    \item Encrypted passwords stay on the blockchain forever, so after a leak you have to change the password itself.
+    \item Paying fees can reveal who you are, so each vault uses a fresh account.
+    \item If the blockchain disappears, the local copy and the export still work.
+    \item If you lose the recovery phrase, you lose the vault, as with any crypto wallet.
   \end{itemize}
 \end{frame}
 
-\begin{frame}{Task distribution}
-  \centering
-  \renewcommand{\arraystretch}{1.3}
-  \begin{tabular}{@{}l >{\raggedright\arraybackslash}p{0.55\textwidth}@{}}
-    \toprule
-    Member & Responsibility \\
-    \midrule
-    Max Mendes Carvalho & Smart contract, connection to the blockchain, deployment on the test network \\
-    Gian Ledergerber & Key derivation, encryption and the recovery phrase \\
-    Dehlen Thavarajah & Browser extension and its user interface \\
-    Hrishi Budema & Loading and syncing the vault, merging changes, cost and speed measurements \\
-    \bottomrule
-  \end{tabular}
-\end{frame}
-
-\begin{frame}{Next steps}
-  \centering
-  \renewcommand{\arraystretch}{1.3}
-  \begin{tabular}{@{}l >{\raggedright\arraybackslash}p{0.6\textwidth}@{}}
-    \toprule
-    Date & Planned result \\
-    \midrule
-    9 December & Key handling and encryption working on the local blockchain (smart contract already done) \\
-    16 December & Final design and a first version of the extension \\
-    January & Working prototype, measurements, final report, demo and code \\
-    \bottomrule
+\begin{frame}{Status and next steps}
+  \renewcommand{\arraystretch}{1.5}
+  \begin{tabular}{@{}l >{\raggedright\arraybackslash}p{0.72\textwidth}@{}}
+    \textbf{Done} & design, project setup with automatic checks on GitHub, smart contract with 15 tests, local deployment and gas measurements \\
+    \textbf{9 December} & keys and encryption working \\
+    \textbf{16 December} & final design and a first version of the extension \\
+    \textbf{January} & prototype, measurements, report, demo and code \\
   \end{tabular}
 \end{frame}
 

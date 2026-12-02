@@ -28,7 +28,7 @@ Deliverables (January): code, demo on Sepolia, report.
 
 ## 3. Repository layout
 
-Repo: `github.com/verifizieren/decentralized-passwortmanager`. The product name in code, packages and UI is ChainKeep (`@chainkeep/core`, `@chainkeep/extension`); the repo name stays as is.
+Repo: `github.com/verifizieren/chainkeep`. The product name in code, packages and UI is ChainKeep (`@chainkeep/core`, `@chainkeep/extension`).
 
 ```
 README.md                  what ChainKeep is, quick start
