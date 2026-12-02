@@ -114,19 +114,16 @@ export function Caption({ children, className }: { children: ReactNode; classNam
   return <p className={cn('px-1 text-[13px] text-subtle', className)}>{children}</p>;
 }
 
-/** The logo: "ck" on an ink tile, the same shape as the entry tiles. */
+/** The logo, drawn as paths so it needs no font. Same shapes as assets/logo.svg. */
 export function Mark({ className }: { className?: string }) {
   return (
-    <div
-      role="img"
-      aria-label="ChainKeep"
-      className={cn(
-        'grid size-12 place-content-center rounded-2xl bg-ink pb-0.5 text-[21px] font-semibold tracking-[-0.04em] text-white',
-        className,
-      )}
-    >
-      ck
-    </div>
+    <svg viewBox="0 0 48 48" role="img" aria-label="ChainKeep" className={cn('size-12', className)}>
+      <rect width="48" height="48" rx="14" className="fill-ink" />
+      <g fill="none" stroke="#fff" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M23.2 22.32a7 7 0 1 0 0 9.36" />
+        <path d="M30 14v20M36.5 20l-6.5 7.5 7 6.5" />
+      </g>
+    </svg>
   );
 }
 
