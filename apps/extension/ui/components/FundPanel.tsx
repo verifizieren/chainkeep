@@ -4,7 +4,7 @@ import { toast } from 'sonner';
 import { Button } from '@/ui/components/ui/button';
 import { CopyButton, Group, Row, Spinner } from '@/ui/components/parts';
 import { vaultAddress } from '@/ui/fixtures';
-import { formatEth, shortAddress } from '@/ui/lib/format';
+import { formatChf, formatEth, shortAddress } from '@/ui/lib/format';
 import { usePricing } from '@/ui/lib/pricing';
 import { useSync } from '@/ui/lib/sync';
 import { cn } from '@/ui/lib/utils';
@@ -14,7 +14,7 @@ const maxChf = 1000;
 /** Used when the CHF price cannot be loaded. */
 const fallbackEth = 0.01;
 
-/** Balance in ETH and CHF, the vault address, and a top-up with an amount typed in CHF. */
+/** A top-up typed in CHF as the main figure, with the balance and vault address below. */
 export function FundPanel() {
   const sync = useSync();
   const price = usePricing();
@@ -35,41 +35,6 @@ export function FundPanel() {
 
   return (
     <>
-      <Group>
-        <div className="px-4 pt-4 pb-3">
-          <div className="text-xs text-subtle">Balance</div>
-          {/* CHF is the main figure; ETH is the detail. Without a price, ETH stands alone. */}
-          <div className="flex items-baseline justify-between gap-3">
-            <div className="text-[30px] leading-9 font-semibold tracking-tight tabular-nums">
-              {price.status === 'ready' ? (
-                <>
-                  <span className="text-faint">CHF</span>{' '}
-                  <span
-                    key={sync.balance}
-                    className="inline-block animate-in fade-in slide-in-from-bottom-2"
-                  >
-                    {ethToChf(sync.balance, price.pricing).toFixed(2)}
-                  </span>
-                </>
-              ) : (
-                <span className="inline-flex items-center gap-2">
-                  {formatEth(sync.balance)}
-                  {price.status === 'loading' && <Spinner />}
-                </span>
-              )}
-            </div>
-            {price.status === 'ready' && (
-              <span key={sync.balance} className="text-[13px] text-subtle tabular-nums">
-                {formatEth(sync.balance)}
-              </span>
-            )}
-          </div>
-        </div>
-        <Row label="Vault address" action={<CopyButton value={vaultAddress} what="Address" />}>
-          <span className="font-mono text-sm">{shortAddress(vaultAddress)}</span>
-        </Row>
-      </Group>
-
       <div className="flex flex-col gap-3 rounded-3xl bg-surface p-4">
         {price.status === 'error' ? (
           <div className="flex h-12 items-center justify-between text-[13px] text-subtle">
@@ -84,22 +49,29 @@ export function FundPanel() {
           </div>
         ) : (
           <>
-            <label className="flex h-12 items-center gap-2 rounded-2xl bg-canvas px-4 transition-shadow duration-150 focus-within:ring-2 focus-within:ring-accent">
-              <span className="text-[15px] text-subtle">CHF</span>
-              <input
-                aria-label="Amount in CHF"
-                inputMode="decimal"
-                autoComplete="off"
-                value={text}
-                onChange={(e) => type(e.target.value)}
-                className="min-w-0 flex-1 bg-transparent text-[22px] font-semibold tracking-tight tabular-nums outline-none"
-              />
-              <span className="flex items-center gap-1.5 text-[13px] text-subtle tabular-nums">
-                {price.status === 'loading' ? (
-                  <Spinner className="size-3" />
-                ) : (
-                  valid && formatEth(eth)
-                )}
+            {/* The amount is the main figure and is typed in place. */}
+            <label className="block cursor-text">
+              <span className="text-xs text-subtle">Amount</span>
+              <span className="flex items-baseline gap-2">
+                <span className="text-[30px] leading-10 font-semibold tracking-tight text-faint">
+                  CHF
+                </span>
+                <input
+                  aria-label="Amount in CHF"
+                  inputMode="decimal"
+                  autoComplete="off"
+                  placeholder="0"
+                  value={text}
+                  onChange={(e) => type(e.target.value)}
+                  className="min-w-0 flex-1 bg-transparent text-[30px] leading-10 font-semibold tracking-tight tabular-nums caret-ink outline-none placeholder:text-faint"
+                />
+                <span className="flex items-center text-[13px] text-subtle tabular-nums">
+                  {price.status === 'loading' ? (
+                    <Spinner className="size-3" />
+                  ) : (
+                    valid && formatEth(eth)
+                  )}
+                </span>
               </span>
             </label>
             <div className="flex gap-1.5">
@@ -129,6 +101,28 @@ export function FundPanel() {
           {price.status === 'error' ? `Add ${fallbackEth} test ETH` : 'Add test ETH'}
         </Button>
       </div>
+
+      <Group>
+        <Row
+          label="Balance"
+          action={
+            price.status === 'ready' && (
+              <span className="pr-2 text-[13px] text-subtle tabular-nums">
+                {formatEth(sync.balance)}
+              </span>
+            )
+          }
+        >
+          <span key={sync.balance} className="inline-block tabular-nums animate-in fade-in">
+            {price.status === 'ready'
+              ? formatChf(ethToChf(sync.balance, price.pricing))
+              : formatEth(sync.balance)}
+          </span>
+        </Row>
+        <Row label="Vault address" action={<CopyButton value={vaultAddress} what="Address" />}>
+          <span className="font-mono text-sm">{shortAddress(vaultAddress)}</span>
+        </Row>
+      </Group>
     </>
   );
 }

@@ -12,7 +12,7 @@ import {
   XIcon,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { SyncIcon, SyncStatus } from '@/ui/components/SyncStatus';
+import { SyncIcon } from '@/ui/components/SyncStatus';
 import { Button } from '@/ui/components/ui/button';
 import {
   Dialog,
@@ -161,8 +161,7 @@ export function VaultList() {
               </>
             }
           >
-            <SyncStatus />
-            <span className="flex-1" />
+            <span className="flex-1 px-1 text-[17px] font-semibold tracking-tight">Vault</span>
           </TopBar>
           <div className="flex gap-2 px-5 pb-3">
             <label className="flex h-11 flex-1 items-center gap-2.5 rounded-full bg-surface px-4 transition-shadow duration-150 focus-within:ring-2 focus-within:ring-accent">

@@ -329,7 +329,7 @@ Permissions: `storage`, `alarms`, `activeTab`, `scripting`. Host permissions: th
 5. Master password: entered twice, at least 10 characters, strength hint.
 6. Fund address: vault address, copy button, balance. Anvil: "Fund (dev)" button. Sepolia: faucet hint and a note not to fund from a personal wallet. Continues when balance > 0.
 7. Unlock: master password, "Forgot? Restore from words".
-8. Vault list: search, entries sorted by title with conflicts first, "Fill" button for entries matching the current tab origin, "+ Add", link to hidden entries. One status line: everything saved, saving N changes, offline, or N conflicts to resolve. A saving or conflicted entry shows it on its own row.
+8. Vault list: search, entries sorted by title with conflicts first, "Fill" button for entries matching the current tab origin, "+ Add", link to hidden entries. A saving or conflicted entry shows it on its own row; the overall sync status is in Settings.
 9. Entry view/edit: title, URL, username, password (reveal, copy, generate 20 chars), notes. Hide with confirm and undo (6.4).
 10. Conflicts: pick the original or the conflict copy and keep it (the other is hidden), or "Keep both".
 11. Settings: auto-lock minutes, network and contract address, vault address with explorer link, ETH balance with its CHF value and an Add funds screen, Compact vault (with gas estimate and what it would cost in CHF on Ethereum at current prices), export (encrypted JSON of the synced state), lock, "Remove vault from this device". Hidden entries: list with "Unhide", and "Search the full log" (6.4).
