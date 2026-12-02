@@ -24,7 +24,7 @@ Deliverables (January): code, demo on Sepolia, report.
 | Recovery phrase | `@scure/bip39` (English wordlist)                                                              |
 | Crypto          | WebCrypto: HKDF-SHA256, AES-256-GCM, PBKDF2-SHA256                                             |
 | Encoding        | CBOR via `cborg`                                                                               |
-| Tests           | forge test, vitest (Node 20+ has WebCrypto), anvil for integration                             |
+| Tests           | forge test, vitest (Node 22.18+: WebCrypto, runs scripts/*.ts directly), anvil for integration |
 | Package manager | pnpm workspaces                                                                                |
 
 ## 3. Repository layout
@@ -69,7 +69,8 @@ decentralized-passwortmanager/
 │     ├─ messages.ts         # typed popup ⇄ background RPC
 │     └─ autolock.ts
 ├─ scripts/
-│  ├─ gen-abi.ts
+│  ├─ gen-abi.ts             # forge build → packages/core/src/abi.ts (pnpm gen:abi)
+│  ├─ dev-chain.ts           # pnpm dev:chain: anvil + deploy + gen-abi, checks config.ts
 │  ├─ fund.ts                # anvil: send ETH to a vault address
 │  ├─ measure-gas.ts         # CSV of gas per op/batch/snapshot size
 │  └─ bench-replay.ts        # CSV of replay time vs. number of events
@@ -366,7 +367,7 @@ Each task is small, with a clear "done when". Do them in order inside a mileston
 ### M1 — Contract (Max, by 9 Dec)
 
 - [x] **T1.1** `ChainKeep.sol` as in section 4 with forge tests from section 10. Done when `forge test` passes and `forge snapshot` is committed.
-- [ ] **T1.2** `Deploy.s.sol`, `scripts/gen-abi.ts` writes `packages/core/src/abi.ts`, `config.ts` with anvil address and deploy block. `pnpm dev:chain` starts anvil and deploys.
+- [x] **T1.2** `Deploy.s.sol`, `scripts/gen-abi.ts` writes `packages/core/src/abi.ts`, `config.ts` with anvil address and deploy block. `pnpm dev:chain` starts anvil and deploys.
 - [ ] **T1.3** `scripts/fund.ts` and a first `measure-gas.ts` on anvil.
 
 ### M2 — Keys and envelope (Gian, by 9 Dec)

@@ -45,6 +45,13 @@ jobs:
         working-directory: contracts
         run: forge test -vvv
 
+      - name: Gas snapshot up to date
+        working-directory: contracts
+        run: forge snapshot --check
+
+      - name: ABI up to date
+        run: pnpm gen:abi && git diff --exit-code packages/core/src/abi.ts
+
       - name: Vitest
         run: pnpm -r test
 
