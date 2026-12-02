@@ -50,9 +50,10 @@ send test money to a vault address and measure gas costs.
 
 We measured gas on the local blockchain. Since the encryption is not written
 yet, the sizes of the encrypted data are estimated from the planned format.
-The results are higher than our first estimates of 50,000 gas for a change and
-400,000 for a snapshot of 30 passwords, mostly because of the amount of data
-each transaction carries. On a test network these costs are free.
+A single change costs a little less than our first estimate of 50,000 gas,
+but a snapshot of 30 passwords costs more than the 400,000 we expected. Most of
+the cost comes from the amount of data each transaction carries. On a test
+network these costs are free.
 
 \begin{tabular}{@{}l r@{}}
 \toprule
