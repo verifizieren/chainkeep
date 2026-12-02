@@ -1,246 +1,575 @@
-import { Header, Screen } from '../components/Screen';
-import { ChainStrip } from '../components/ChainStrip';
-import { Icon } from '../components/Icon';
-import { contractAddress, entries, vaultAddress, writes } from '../fixtures';
-import './screens.css';
+import { useState, type FormEvent } from 'react';
+import {
+  EyeIcon,
+  EyeOffIcon,
+  LockIcon,
+  PlusIcon,
+  RefreshCwIcon,
+  SearchIcon,
+  SettingsIcon,
+  Trash2Icon,
+  XIcon,
+} from 'lucide-react';
+import { toast } from 'sonner';
+import { ChainStrip } from '@/ui/components/ChainStrip';
+import { Badge } from '@/ui/components/ui/badge';
+import { Button } from '@/ui/components/ui/button';
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogTrigger,
+} from '@/ui/components/ui/dialog';
+import { Slider } from '@/ui/components/ui/slider';
+import { Switch } from '@/ui/components/ui/switch';
+import { Textarea } from '@/ui/components/ui/textarea';
+import {
+  Caption,
+  CopyButton,
+  Field,
+  Group,
+  IconButton,
+  Mark,
+  Monogram,
+  Row,
+  Screen,
+  SecretInput,
+  Segmented,
+  TopBar,
+} from '@/ui/components/parts';
+import {
+  contractAddress,
+  entries,
+  head,
+  vaultAddress,
+  writes,
+  type SampleEntry,
+} from '@/ui/fixtures';
+import { mask, shortAddress } from '@/ui/lib/format';
+import { useNav } from '@/ui/lib/nav';
+import { cn } from '@/ui/lib/utils';
 
 export function Unlock() {
+  const nav = useNav();
+  const [password, setPassword] = useState('');
+  const [wrong, setWrong] = useState(false);
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    if (password.length === 0) {
+      setWrong(true);
+      return;
+    }
+    nav.go('vault');
+  };
   return (
-    <Screen
-      footer={
-        <>
-          <button type="button" class="btn btn--primary">
-            Unlock
-          </button>
-          <button type="button" class="btn btn--quiet">
-            Forgot it? Restore from recovery phrase
-          </button>
-        </>
-      }
-    >
-      <div class="unlock">
-        <p class="welcome__mark" aria-hidden="true">
-          <span class="welcome__link" />
-          <span class="welcome__link" />
-          <span class="welcome__link welcome__link--open" />
-        </p>
-        <h1 class="display">ChainKeep</h1>
-        <p class="lead">Locked after 15 minutes without use.</p>
-        <label class="field">
-          <span class="field__label">Master password</span>
-          <input class="input exact" type="password" autofocus />
-        </label>
-      </div>
-    </Screen>
+    <form onSubmit={submit} className="contents">
+      <Screen
+        className="pt-10"
+        footer={
+          <>
+            <Button size="lg" type="submit">
+              Unlock
+            </Button>
+            <Button size="lg" variant="ghost" onClick={() => nav.go('restore')}>
+              Forgot it? Use your recovery phrase
+            </Button>
+          </>
+        }
+      >
+        <div className="px-1 pb-4">
+          <Mark />
+          <h1 className="mt-5 text-[30px] leading-9 font-semibold tracking-tight">Welcome back</h1>
+          <p className="mt-1 text-subtle">ChainKeep locked itself after 15 minutes.</p>
+        </div>
+        <div className={cn(wrong && 'animate-shake')} onAnimationEnd={() => setWrong(false)}>
+          <SecretInput
+            autoFocus
+            aria-label="Master password"
+            placeholder="Master password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+        </div>
+      </Screen>
+    </form>
+  );
+}
+
+function EntryRow({ entry }: { entry: SampleEntry }) {
+  const nav = useNav();
+  return (
+    <div className="group flex h-[60px] items-center pr-2 transition-colors duration-150 hover:bg-ink/[0.03]">
+      <button
+        type="button"
+        onClick={() => nav.go(entry.state === 'conflict' ? 'conflict' : 'entry')}
+        className="flex h-full min-w-0 flex-1 items-center gap-3 pl-3 text-left outline-none focus-visible:bg-ink/[0.05]"
+      >
+        <Monogram name={entry.title} />
+        <span className="min-w-0 flex-1">
+          <span className="flex items-center gap-2 text-[15px] font-medium">
+            <span className="truncate">{entry.title}</span>
+            {entry.state === 'pending' && <Badge variant="pending">Not sent yet</Badge>}
+            {entry.state === 'conflict' && <Badge variant="conflict">2 versions</Badge>}
+          </span>
+          <span className="block truncate text-[13px] text-subtle">{entry.username}</span>
+        </span>
+      </button>
+      <span className="opacity-0 transition-opacity duration-150 group-focus-within:opacity-100 group-hover:opacity-100">
+        <CopyButton value={entry.password} what="Password" />
+      </span>
+    </div>
   );
 }
 
 export function VaultList() {
+  const nav = useNav();
+  const [query, setQuery] = useState('');
+  const q = query.trim().toLowerCase();
+  const found = entries.filter((e) =>
+    `${e.title} ${e.origin} ${e.username}`.toLowerCase().includes(q),
+  );
+  const match = q ? undefined : entries.find((e) => e.matchesTab);
+  const rest = found.filter((e) => e !== match);
   return (
     <Screen
-      header={
+      className="pt-1"
+      top={
         <>
-          <Header
-            title="ChainKeep"
+          <TopBar
             actions={
-              <button type="button" class="btn btn--icon" aria-label="Settings">
-                <Icon name="settings" />
-              </button>
+              <>
+                <IconButton label="Lock" onClick={() => nav.go('unlock')}>
+                  <LockIcon />
+                </IconButton>
+                <IconButton label="Settings" onClick={() => nav.go('settings')}>
+                  <SettingsIcon />
+                </IconButton>
+              </>
             }
-          />
-          <div class="vault__strip">
-            <ChainStrip writes={writes} head={41} />
-          </div>
-          <div class="vault__tools">
-            <label class="search">
-              <Icon name="search" />
-              <input class="search__input" placeholder="Search" aria-label="Search entries" />
-            </label>
-            <button type="button" class="btn btn--icon btn--add" aria-label="Add entry">
-              <Icon name="plus" />
+          >
+            <button
+              type="button"
+              onClick={() => nav.go('settings')}
+              className="flex h-9 min-w-0 flex-1 items-center rounded-full px-2 outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            >
+              <ChainStrip brief writes={writes} head={head} />
             </button>
+          </TopBar>
+          <div className="flex gap-2 px-5 pb-3">
+            <label className="flex h-11 flex-1 items-center gap-2.5 rounded-full bg-surface px-4 transition-shadow duration-150 focus-within:ring-2 focus-within:ring-accent">
+              <SearchIcon className="size-[18px] text-faint" />
+              <input
+                aria-label="Search entries"
+                placeholder="Search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                className="min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-faint"
+              />
+              {query && (
+                <button
+                  type="button"
+                  aria-label="Clear search"
+                  onClick={() => setQuery('')}
+                  className="-mr-1.5 grid size-6 place-content-center rounded-full bg-field text-subtle"
+                >
+                  <XIcon className="size-3.5" />
+                </button>
+              )}
+            </label>
+            <IconButton
+              label="Add entry"
+              variant="default"
+              className="size-11"
+              onClick={() => nav.go('entry')}
+            >
+              <PlusIcon className="size-5" />
+            </IconButton>
           </div>
         </>
       }
     >
-      <ul class="entries">
-        {entries.map((e) => (
-          <li key={e.id} class={`entry${e.matchesTab ? ' entry--match' : ''}`}>
-            <button type="button" class="entry__open">
-              <span class="entry__title">
-                {e.title}
-                {e.state === 'pending' && <span class="tag tag--pending">Not sent yet</span>}
-                {e.state === 'conflict' && <span class="tag tag--conflict">2 versions</span>}
-              </span>
-              <span class="entry__meta">
-                {e.username}, {e.origin}
-              </span>
-            </button>
-            {e.matchesTab && (
-              <button type="button" class="btn btn--secondary entry__fill">
-                Fill
+      {match && (
+        <>
+          <Caption>For {match.origin}</Caption>
+          <Group>
+            <div className="flex h-[68px] items-center pr-3 transition-colors duration-150 hover:bg-ink/[0.03]">
+              <button
+                type="button"
+                onClick={() => nav.go('entry')}
+                className="flex h-full min-w-0 flex-1 items-center gap-3 pl-3 text-left outline-none focus-visible:bg-ink/[0.05]"
+              >
+                <Monogram name={match.title} />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[15px] font-medium">{match.title}</span>
+                  <span className="block truncate text-[13px] text-subtle">{match.username}</span>
+                </span>
               </button>
-            )}
-          </li>
-        ))}
-      </ul>
+              <Button onClick={() => toast.success('Filled on github.com')}>Fill</Button>
+            </div>
+          </Group>
+          <Caption className="pt-1">All entries</Caption>
+        </>
+      )}
+      {rest.length > 0 ? (
+        <Group>
+          {rest.map((e) => (
+            <EntryRow key={e.id} entry={e} />
+          ))}
+        </Group>
+      ) : (
+        <div className="px-1 pt-6">
+          <p className="font-medium">Nothing matches "{query}"</p>
+          <Caption className="px-0 pt-1">Check the spelling, or add it as a new entry.</Caption>
+          <Button variant="secondary" className="mt-4" onClick={() => nav.go('entry')}>
+            <PlusIcon />
+            Add entry
+          </Button>
+        </div>
+      )}
     </Screen>
+  );
+}
+
+const alphabets = {
+  letters: 'abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ',
+  digits: '23456789',
+  symbols: '!#$%&*+-=?@',
+};
+
+// Prototype only. The real generator belongs in packages/core.
+function generate(length: number, digits: boolean, symbols: boolean): string {
+  const chars =
+    alphabets.letters + (digits ? alphabets.digits : '') + (symbols ? alphabets.symbols : '');
+  const random = crypto.getRandomValues(new Uint32Array(length));
+  return Array.from(random, (n) => chars.charAt(n % chars.length)).join('');
+}
+
+function Generator({ onUse }: { onUse: (password: string) => void }) {
+  const [length, setLength] = useState(20);
+  const [digits, setDigits] = useState(true);
+  const [symbols, setSymbols] = useState(true);
+  const [value, setValue] = useState(() => generate(20, true, true));
+  const [spin, setSpin] = useState(0);
+  const remake = (l = length, d = digits, s = symbols) => {
+    setValue(generate(l, d, s));
+    setSpin((n) => n + 1);
+  };
+  return (
+    <DialogContent>
+      <DialogTitle>New password</DialogTitle>
+      <DialogDescription className="sr-only">Choose length and character types.</DialogDescription>
+      <div className="flex min-h-[72px] items-center gap-2 rounded-3xl bg-surface py-3 pr-2 pl-4">
+        <span
+          key={spin}
+          className="flex-1 font-mono text-[15px] break-all animate-in fade-in duration-200"
+        >
+          {value}
+        </span>
+        <IconButton label="Make another" onClick={() => remake()}>
+          <RefreshCwIcon
+            className="transition-transform duration-300"
+            style={{ transform: `rotate(${spin * 180}deg)` }}
+          />
+        </IconButton>
+      </div>
+      <Group>
+        <div className="flex h-14 items-center gap-4 px-4">
+          <span className="w-24 text-sm">
+            Length <span className="font-semibold tabular-nums">{length}</span>
+          </span>
+          <Slider
+            aria-label="Length"
+            min={8}
+            max={40}
+            value={[length]}
+            onValueChange={([l = 20]) => {
+              setLength(l);
+              remake(l);
+            }}
+          />
+        </div>
+        <label className="flex h-14 items-center justify-between px-4 text-sm">
+          Digits
+          <Switch
+            checked={digits}
+            onCheckedChange={(d) => {
+              setDigits(d);
+              remake(length, d);
+            }}
+          />
+        </label>
+        <label className="flex h-14 items-center justify-between px-4 text-sm">
+          Symbols
+          <Switch
+            checked={symbols}
+            onCheckedChange={(s) => {
+              setSymbols(s);
+              remake(length, digits, s);
+            }}
+          />
+        </label>
+      </Group>
+      <DialogClose asChild>
+        <Button size="lg" onClick={() => onUse(value)}>
+          Use this password
+        </Button>
+      </DialogClose>
+    </DialogContent>
   );
 }
 
 export function EntryView() {
+  const nav = useNav();
+  const entry = entries[0];
+  const [password, setPassword] = useState(entry?.password ?? '');
+  const [shown, setShown] = useState(false);
+  const [dirty, setDirty] = useState(false);
+  if (!entry) return null;
+
+  const save = () => {
+    toast.success('Saved. Sending to the chain');
+    nav.back();
+  };
+  const remove = () => {
+    toast.success(`${entry.title} deleted`);
+    nav.back();
+  };
+
   return (
     <Screen
-      header={<Header title="GitHub" back />}
+      top={
+        <TopBar
+          back
+          actions={
+            <Dialog>
+              <DialogTrigger asChild>
+                <Button variant="danger" size="icon" aria-label="Delete entry">
+                  <Trash2Icon />
+                </Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogTitle>Delete {entry.title}?</DialogTitle>
+                <DialogDescription>
+                  The password is removed from your vault on every device. Old versions stay in the
+                  log, encrypted.
+                </DialogDescription>
+                <DialogClose asChild>
+                  <Button size="lg" className="bg-conflict hover:bg-conflict/90" onClick={remove}>
+                    Delete entry
+                  </Button>
+                </DialogClose>
+                <DialogClose asChild>
+                  <Button size="lg" variant="ghost" className="-mt-2.5">
+                    Keep it
+                  </Button>
+                </DialogClose>
+              </DialogContent>
+            </Dialog>
+          }
+        />
+      }
       footer={
-        <div class="entry-actions">
-          <button type="button" class="btn btn--primary">
-            Save entry
-          </button>
-          <button type="button" class="btn btn--danger">
-            Delete
-          </button>
-        </div>
+        <Button size="lg" disabled={!dirty} onClick={save}>
+          Save entry
+        </Button>
       }
     >
-      <dl class="rows">
-        <div class="row">
-          <dt>Website</dt>
-          <dd>https://github.com</dd>
+      <div className="flex items-center gap-3 px-1 pb-2">
+        <Monogram name={entry.title} className="size-12 rounded-2xl bg-ink text-lg text-white" />
+        <div className="min-w-0">
+          <h1 className="truncate text-[22px] leading-7 font-semibold tracking-tight">
+            {entry.title}
+          </h1>
+          <p className="truncate text-[13px] text-subtle">{entry.origin}</p>
         </div>
-        <div class="row">
-          <dt>Username</dt>
-          <dd>alex-dev</dd>
-          <span class="row__actions">
-            <button type="button" class="btn btn--small">
-              Copy
-            </button>
+      </div>
+      <Group>
+        <Row label="Username" action={<CopyButton value={entry.username} what="Username" />}>
+          {entry.username}
+        </Row>
+        <Row
+          label="Password"
+          action={
+            <>
+              <IconButton
+                label={shown ? 'Hide password' : 'Show password'}
+                onClick={() => setShown((s) => !s)}
+                className="-mr-3"
+              >
+                {shown ? <EyeOffIcon /> : <EyeIcon />}
+              </IconButton>
+              <CopyButton value={password} what="Password" />
+            </>
+          }
+        >
+          <span
+            key={`${shown}${password}`}
+            className="font-mono text-sm animate-in fade-in duration-200"
+          >
+            {shown ? password : mask()}
           </span>
-        </div>
-        <div class="row row--password">
-          <dt>Password</dt>
-          <dd class="exact">{'\u2022'.repeat(12)}</dd>
-          <span class="row__actions">
-            <button type="button" class="btn btn--small">
-              Show
-            </button>
-            <button type="button" class="btn btn--small">
-              Copy
-            </button>
-          </span>
-        </div>
-      </dl>
-      <button type="button" class="btn btn--quiet generate">
-        Generate a new password
-      </button>
-      <label class="field notes">
-        <span class="field__label">Notes</span>
-        <textarea class="input" rows={3}>
-          Recovery codes are in the safe.
-        </textarea>
-      </label>
-      <p class="small">Last changed in write #38</p>
+        </Row>
+      </Group>
+      <Dialog>
+        <DialogTrigger asChild>
+          <Button variant="secondary" className="self-start">
+            <RefreshCwIcon />
+            Generate new password
+          </Button>
+        </DialogTrigger>
+        <Generator
+          onUse={(p) => {
+            setPassword(p);
+            setShown(true);
+            setDirty(true);
+          }}
+        />
+      </Dialog>
+      <Field label="Notes">
+        <Textarea
+          rows={2}
+          defaultValue="Recovery codes are in the safe."
+          onChange={() => setDirty(true)}
+        />
+      </Field>
+      <Caption>Last changed in write 38</Caption>
     </Screen>
   );
 }
 
+const versions = [
+  { id: 'here', device: 'This device', seq: 40, password: 'Nine-otter-52-cobalt' },
+  { id: 'there', device: 'Other device', seq: 41, password: 'Nine-otter-88-garnet' },
+];
+
 export function Conflict() {
-  const versions = [
-    { who: 'This device', seq: 40, user: 'alex.muster', pass: 'ends in 7Kq' },
-    { who: 'Other device', seq: 41, user: 'alex.muster', pass: 'ends in w2P' },
-  ];
+  const nav = useNav();
+  const [pick, setPick] = useState('here');
+  const resolve = (message: string) => {
+    toast.success(message);
+    nav.back();
+  };
   return (
     <Screen
-      header={<Header title="Uni Basel" back />}
+      top={<TopBar back title="Uni Basel" />}
       footer={
-        <button type="button" class="btn btn--secondary">
-          Keep both
-        </button>
+        <>
+          <Button size="lg" onClick={() => resolve('Conflict resolved')}>
+            Keep selected version
+          </Button>
+          <Button size="lg" variant="ghost" onClick={() => resolve('Kept both as two entries')}>
+            Keep both as two entries
+          </Button>
+        </>
       }
     >
-      <p class="notice notice--conflict">
-        Both devices changed the password at the same time. Pick the one that works, or keep both as
-        separate entries.
-      </p>
-      <div class="versions">
-        {versions.map((v) => (
-          <section key={v.seq} class="version">
-            <h2 class="version__who">{v.who}</h2>
-            <p class="small">Write #{v.seq}</p>
-            <dl class="version__fields">
-              <dt>Username</dt>
-              <dd>{v.user}</dd>
-              <dt>Password</dt>
-              <dd class="exact">{v.pass}</dd>
-            </dl>
-            <button type="button" class="btn btn--secondary version__keep">
-              Keep this one
+      <h1 className="px-1 text-[22px] leading-7 font-semibold tracking-tight">
+        Two devices changed this password
+      </h1>
+      <Caption className="pb-1">They saved at the same time. Pick the one that works.</Caption>
+      <div role="radiogroup" aria-label="Version to keep" className="flex flex-col gap-3">
+        {versions.map((v) => {
+          const selected = v.id === pick;
+          return (
+            <button
+              key={v.id}
+              type="button"
+              role="radio"
+              aria-checked={selected}
+              onClick={() => setPick(v.id)}
+              className={cn(
+                'flex items-center gap-3 rounded-3xl bg-surface p-4 text-left outline-none transition-shadow duration-200 focus-visible:ring-2 focus-visible:ring-accent active:scale-[0.99]',
+                selected && 'ring-2 ring-accent',
+              )}
+            >
+              <span className="min-w-0 flex-1">
+                <span className="flex items-baseline justify-between">
+                  <span className="font-medium">{v.device}</span>
+                  <span className="text-xs text-subtle tabular-nums">Write {v.seq}</span>
+                </span>
+                <span className="mt-1 block truncate font-mono text-sm">{v.password}</span>
+              </span>
+              <span
+                aria-hidden
+                className={cn(
+                  'grid size-[22px] shrink-0 place-content-center rounded-full ring-1 ring-ink/15 transition-colors duration-200',
+                  selected && 'bg-accent ring-accent',
+                )}
+              >
+                {selected && (
+                  <span className="size-2 rounded-full bg-white animate-in zoom-in-50" />
+                )}
+              </span>
             </button>
-          </section>
-        ))}
+          );
+        })}
       </div>
     </Screen>
   );
 }
 
 export function Settings() {
+  const nav = useNav();
+  const [autoLock, setAutoLock] = useState<'5' | '15' | '60'>('15');
   return (
-    <Screen header={<Header title="Settings" back />}>
-      <dl class="rows">
-        <div class="row">
-          <dt>Auto-lock</dt>
-          <dd>
-            <label class="autolock">
-              <input class="input autolock__input" type="number" value={15} min={1} />
-              minutes
-            </label>
-          </dd>
-        </div>
-        <div class="row">
-          <dt>Network</dt>
-          <dd>Local (anvil)</dd>
-        </div>
-        <div class="row">
-          <dt>Contract</dt>
-          <dd class="exact">{contractAddress}</dd>
-        </div>
-        <div class="row">
-          <dt>Vault address</dt>
-          <dd class="exact">{vaultAddress}</dd>
-          <span class="row__actions">
-            <button type="button" class="btn btn--small">
-              Copy
-            </button>
-          </span>
-        </div>
-        <div class="row">
-          <dt>Balance</dt>
-          <dd>9.98 ETH</dd>
-        </div>
-      </dl>
+    <Screen top={<TopBar back title="Settings" />}>
+      <Caption>Lock after</Caption>
+      <Segmented
+        label="Lock after"
+        value={autoLock}
+        onChange={setAutoLock}
+        options={[
+          { value: '5', label: '5 min' },
+          { value: '15', label: '15 min' },
+          { value: '60', label: '1 hour' },
+        ]}
+      />
 
-      <section class="compact">
-        <h2 class="compact__title">Log</h2>
-        <ChainStrip writes={writes} head={41} />
-        <p class="small compact__text">
-          Compacting saves the whole vault as one snapshot, so new devices load faster. Costs about
-          513,000 gas.
-        </p>
-        <button type="button" class="btn btn--secondary">
-          Compact vault
-        </button>
-      </section>
+      <Caption className="pt-2">Vault log</Caption>
+      <Group>
+        <div className="flex h-14 items-center justify-between px-4">
+          <ChainStrip writes={writes} head={head} />
+        </div>
+        <div className="flex items-center gap-3 px-4 py-3">
+          <p className="flex-1 text-[13px] text-subtle">
+            Compacting saves the vault as one snapshot so new devices load faster. About 513,000
+            gas.
+          </p>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => toast.success('Snapshot sent to the chain')}
+          >
+            Compact
+          </Button>
+        </div>
+      </Group>
 
-      <div class="settings__end">
-        <button type="button" class="btn btn--secondary">
+      <Caption className="pt-2">Network</Caption>
+      <Group>
+        <Row label="Network">Local network</Row>
+        <Row label="Balance">9.98 ETH</Row>
+        <Row label="Vault address" action={<CopyButton value={vaultAddress} what="Address" />}>
+          <span className="font-mono text-sm">{shortAddress(vaultAddress)}</span>
+        </Row>
+        <Row label="Contract" action={<CopyButton value={contractAddress} what="Contract" />}>
+          <span className="font-mono text-sm">{shortAddress(contractAddress)}</span>
+        </Row>
+      </Group>
+
+      <div className="flex flex-col gap-1.5 pt-2">
+        <Button size="lg" variant="secondary" onClick={() => nav.go('unlock')}>
+          <LockIcon />
           Lock now
-        </button>
-        <button type="button" class="btn btn--quiet">
-          Export vault
-        </button>
-        <button type="button" class="btn btn--quiet btn--danger">
+        </Button>
+        <Button size="lg" variant="ghost" onClick={() => toast.success('Encrypted export saved')}>
+          Export encrypted vault
+        </Button>
+        <Button size="lg" variant="danger">
           Remove vault from this device
-        </button>
+        </Button>
       </div>
     </Screen>
   );

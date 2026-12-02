@@ -1,9 +1,10 @@
 import { defineConfig } from 'wxt';
-import preact from '@preact/preset-vite';
+import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
   manifestVersion: 3,
-  vite: () => ({ plugins: [preact()] }),
+  vite: () => ({ plugins: [react(), tailwindcss()] }),
   manifest: ({ browser }) => ({
     name: 'ChainKeep',
     description: 'Personal password wallet with an encrypted on-chain log.',

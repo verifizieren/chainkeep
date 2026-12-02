@@ -1,34 +1,58 @@
-import './ChainStrip.css';
+import type { WriteState } from '@/ui/fixtures';
+import { cn } from '@/ui/lib/utils';
 
-export type WriteState = 'confirmed' | 'pending' | 'conflict';
+const linkStyle: Record<WriteState, string> = {
+  confirmed: 'border-ink bg-ink',
+  pending: 'border-pending animate-link-pulse',
+  conflict: 'border-conflict bg-conflict',
+};
 
-export interface ChainStripProps {
-  /** Most recent writes, oldest first. */
+/** The vault log at a glance: one link per recent write, newest on the right. */
+export function ChainStrip({
+  writes,
+  head,
+  brief = false,
+  className,
+}: {
   writes: WriteState[];
-  /** Seq of the newest confirmed write. */
   head: number;
-}
-
-function summary(writes: WriteState[], head: number): string {
+  /** Show only the most urgent count, for narrow places. */
+  brief?: boolean;
+  className?: string;
+}) {
+  // Eight links are enough to read the state; older writes are all confirmed.
+  const recent = writes.slice(-8);
   const pending = writes.filter((w) => w === 'pending').length;
   const conflicts = writes.filter((w) => w === 'conflict').length;
-  const parts = [`Synced to #${head}`];
-  if (pending) parts.push(`${pending} pending`);
-  if (conflicts) parts.push(`${conflicts} ${conflicts === 1 ? 'conflict' : 'conflicts'}`);
-  return parts.join(', ');
-}
+  const summary = [
+    `Synced to write ${head}`,
+    pending && `${pending} not sent yet`,
+    conflicts && `${conflicts} in conflict`,
+  ]
+    .filter(Boolean)
+    .join(', ');
 
-/** The vault log at a glance: one link per recent write. */
-export function ChainStrip({ writes, head }: ChainStripProps) {
-  const text = summary(writes, head);
   return (
-    <div class="chain" role="status" aria-label={text}>
-      <ol class="chain__links" aria-hidden="true">
-        {writes.map((state, i) => (
-          <li key={i} class={`chain__link chain__link--${state}`} />
+    <div role="status" aria-label={summary} className={cn('flex items-center gap-3', className)}>
+      <ol aria-hidden className="flex">
+        {recent.map((state, i) => (
+          <li
+            key={i}
+            className={cn(
+              'h-2.5 w-[18px] rounded-full border-[2.5px]',
+              i > 0 && '-ml-1.5',
+              linkStyle[state],
+            )}
+          />
         ))}
       </ol>
-      <span class="chain__text">{text}</span>
+      <span aria-hidden className="flex items-baseline gap-2 text-[13px] whitespace-nowrap">
+        <span className="font-semibold tabular-nums">#{head}</span>
+        {pending > 0 && !(brief && conflicts > 0) && (
+          <span className="text-pending">{pending} pending</span>
+        )}
+        {conflicts > 0 && <span className="text-conflict">{conflicts} conflict</span>}
+      </span>
     </div>
   );
 }

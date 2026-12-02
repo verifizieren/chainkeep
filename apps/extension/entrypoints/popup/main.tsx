@@ -1,7 +1,7 @@
-// Static design preview until the background and state exist.
-import { render } from 'preact';
-import '../../ui/styles/app.css';
-import { VaultList } from '../../ui/screens/vault';
+// Design prototype until the background worker and real state exist.
+import { createRoot } from 'react-dom/client';
+import '@/ui/app.css';
+import { App } from '@/ui/App';
 
 const root = document.getElementById('app');
-if (root) render(<VaultList />, root);
+if (root) createRoot(root).render(<App />);

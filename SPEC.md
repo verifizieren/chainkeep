@@ -18,7 +18,7 @@ Deliverables (January): code, demo on Sepolia, report.
 | --------------- | ------------------------------------------------------------------------------------------------ |
 | Contract        | Solidity ^0.8.24, Foundry (forge, anvil, cast)                                                   |
 | Extension       | TypeScript, Vite via WXT (web-ext opens the browser in dev), Manifest V3, Chrome and Firefox     |
-| UI              | Preact or React (pick one in M5), plain CSS                                                      |
+| UI              | React, Tailwind CSS, shadcn/ui components on Radix, lucide icons; style rules in `ui/style.md`   |
 | Chain client    | viem (`mnemonicToAccount` with custom path, `getLogs`, `simulateContract`)                       |
 | Recovery phrase | `@scure/bip39` (English wordlist)                                                                |
 | Crypto          | WebCrypto: HKDF-SHA256, AES-256-GCM, PBKDF2-SHA256                                               |
@@ -392,7 +392,7 @@ Each task is small and has a "done when". Do tasks in order within a milestone; 
 
 ### M5: Extension shell (Dehlen, by 16 Dec)
 
-- [ ] **T5.1** Choose Preact or React; popup router; typed RPC in `messages.ts`; `storage.ts` wrapper.
+- [ ] **T5.1** Popup router (React; static screens exist in `apps/extension/ui/`); typed RPC in `messages.ts`; `storage.ts` wrapper.
 - [ ] **T5.2** Onboarding screens 1 to 6 wired to `keys.ts`/`unlock.ts` in the background.
 - [ ] **T5.3** Unlock screen, session storage, auto-lock alarm.
 
