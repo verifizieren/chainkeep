@@ -22,7 +22,7 @@ const SyncContext = createContext<Sync>({
   saving: ['2'],
   conflicts: ['3'],
   saved: 41,
-  balance: 9.98,
+  balance: 0.0106,
   fund: () => {},
   save: () => {},
   resolve: () => {},

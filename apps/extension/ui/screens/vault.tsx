@@ -586,11 +586,17 @@ export function Settings() {
             </Button>
           }
         >
-          <span className="tabular-nums">{formatEth(sync.balance)}</span>
-          {price.status === 'ready' && (
-            <span className="pl-2 text-[13px] text-subtle tabular-nums">
-              {formatChf(ethToChf(sync.balance, price.pricing))}
-            </span>
+          {price.status === 'ready' ? (
+            <>
+              <span className="tabular-nums">
+                {formatChf(ethToChf(sync.balance, price.pricing))}
+              </span>
+              <span className="pl-2 text-[13px] text-subtle tabular-nums">
+                {formatEth(sync.balance)}
+              </span>
+            </>
+          ) : (
+            <span className="tabular-nums">{formatEth(sync.balance)}</span>
           )}
         </Row>
         <Row label="Vault address" action={<CopyButton value={vaultAddress} what="Address" />}>
