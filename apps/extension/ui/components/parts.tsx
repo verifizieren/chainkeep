@@ -114,14 +114,18 @@ export function Caption({ children, className }: { children: ReactNode; classNam
   return <p className={cn('px-1 text-[13px] text-subtle', className)}>{children}</p>;
 }
 
-/** The logo: three chain links, the newest still open. */
+/** The logo: "ck" on an ink tile, the same shape as the entry tiles. */
 export function Mark({ className }: { className?: string }) {
-  const link = 'h-[18px] w-9 rounded-full border-[4px] border-ink';
   return (
-    <div aria-hidden className={cn('flex', className)}>
-      <span className={cn(link, 'bg-ink')} />
-      <span className={cn(link, '-ml-2.5 bg-ink')} />
-      <span className={cn(link, '-ml-2.5')} />
+    <div
+      role="img"
+      aria-label="ChainKeep"
+      className={cn(
+        'grid size-12 place-content-center rounded-2xl bg-ink pb-0.5 text-[21px] font-semibold tracking-[-0.04em] text-white',
+        className,
+      )}
+    >
+      ck
     </div>
   );
 }
