@@ -28,9 +28,9 @@ function Title({ children }: { children: string }) {
 }
 
 const facts = [
-  { icon: ShieldCheckIcon, text: 'Encrypted before it leaves this device' },
-  { icon: LinkIcon, text: 'Kept as a log on a blockchain, with no server' },
-  { icon: KeyRoundIcon, text: 'Restored anywhere with 24 words' },
+  { icon: ShieldCheckIcon, text: 'Passwords are encrypted on this device' },
+  { icon: LinkIcon, text: 'The encrypted copy is stored on a blockchain' },
+  { icon: KeyRoundIcon, text: '24 words restore it on any device' },
 ];
 
 export function Welcome() {
@@ -53,7 +53,7 @@ export function Welcome() {
       <div className="px-1 pb-3">
         <Mark />
         <h1 className="mt-5 text-[30px] leading-9 font-semibold tracking-tight">ChainKeep</h1>
-        <p className="mt-1 text-subtle">A password vault that no company holds for you.</p>
+        <p className="mt-1 text-subtle">A password vault you hold yourself.</p>
       </div>
       <Group>
         {facts.map(({ icon: Icon, text }) => (
@@ -103,7 +103,9 @@ export function ShowWords() {
       }
     >
       <Title>Write down your recovery phrase</Title>
-      <Caption>The only way back into your vault. Anyone who has it can read everything.</Caption>
+      <Caption>
+        You need these 24 words to restore your vault. Anyone who has them can read your passwords.
+      </Caption>
       <div className="relative overflow-hidden rounded-3xl bg-surface">
         <ol
           className={cn(
@@ -151,7 +153,7 @@ export function ConfirmWords() {
       }
     >
       <Title>Check your recovery phrase</Title>
-      <Caption className="pb-1">Enter these three words from what you wrote down.</Caption>
+      <Caption className="pb-1">Enter words 4, 11 and 19 from your list.</Caption>
       {asks.map((n) => (
         <div key={n} className="relative">
           <span className="absolute inset-y-0 left-4 flex items-center text-[13px] text-faint tabular-nums">
@@ -288,10 +290,7 @@ export function FundAddress() {
       }
     >
       <Title>Add test ETH to your vault</Title>
-      <Caption className="pb-1">
-        Saving a change is a transaction, and a transaction costs a little ETH. On a test network it
-        is free.
-      </Caption>
+      <Caption className="pb-1">Each change you save costs a little ETH. Test ETH is free.</Caption>
       <Group>
         <div className="flex items-end justify-between gap-3 px-4 pt-4 pb-3">
           <div>
@@ -315,7 +314,8 @@ export function FundAddress() {
         </Row>
       </Group>
       <Caption>
-        On Sepolia, use a faucet. Sending from your own wallet links the two accounts in public.
+        On Sepolia, get test ETH from a faucet. Sending it from your own wallet publicly links that
+        wallet to this vault.
       </Caption>
     </Screen>
   );

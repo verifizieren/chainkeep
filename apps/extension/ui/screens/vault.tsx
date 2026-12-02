@@ -73,8 +73,10 @@ export function Unlock() {
       >
         <div className="px-1 pb-4">
           <Mark />
-          <h1 className="mt-5 text-[30px] leading-9 font-semibold tracking-tight">Welcome back</h1>
-          <p className="mt-1 text-subtle">ChainKeep locked itself after 15 minutes.</p>
+          <h1 className="mt-5 text-[30px] leading-9 font-semibold tracking-tight">
+            Unlock ChainKeep
+          </h1>
+          <p className="mt-1 text-subtle">It locks after 15 minutes without use.</p>
         </div>
         <div className={cn(wrong && 'animate-shake')} onAnimationEnd={() => setWrong(false)}>
           <SecretInput
@@ -354,8 +356,8 @@ export function EntryView() {
               <DialogContent>
                 <DialogTitle>Delete {entry.title}?</DialogTitle>
                 <DialogDescription>
-                  The password is removed from your vault on every device. Old versions stay in the
-                  log, encrypted.
+                  This removes the password from your vault on every device. Older versions stay in
+                  the on-chain log, still encrypted.
                 </DialogDescription>
                 <DialogClose asChild>
                   <Button size="lg" className="bg-conflict hover:bg-conflict/90" onClick={remove}>
@@ -436,14 +438,14 @@ export function EntryView() {
           onChange={() => setDirty(true)}
         />
       </Field>
-      <Caption>Last changed in write 38</Caption>
+      <Caption>Last changed today at 14:02</Caption>
     </Screen>
   );
 }
 
 const versions = [
-  { id: 'here', device: 'This device', seq: 40, password: 'Nine-otter-52-cobalt' },
-  { id: 'there', device: 'Other device', seq: 41, password: 'Nine-otter-88-garnet' },
+  { id: 'here', device: 'This device', saved: '14:02', password: 'Nine-otter-52-cobalt' },
+  { id: 'there', device: 'Other device', saved: '14:03', password: 'Nine-otter-88-garnet' },
 ];
 
 export function Conflict() {
@@ -472,7 +474,9 @@ export function Conflict() {
       <h1 className="px-1 text-[22px] leading-7 font-semibold tracking-tight">
         Two devices changed this password
       </h1>
-      <Caption className="pb-1">They saved at the same time. Pick the one that works.</Caption>
+      <Caption className="pb-1">
+        Both saved before they could sync. Keep the one that works.
+      </Caption>
       <div role="radiogroup" aria-label="Version to keep" className="flex flex-col gap-3">
         {versions.map((v) => {
           const selected = v.id === pick;
@@ -491,7 +495,7 @@ export function Conflict() {
               <span className="min-w-0 flex-1">
                 <span className="flex items-baseline justify-between">
                   <span className="font-medium">{v.device}</span>
-                  <span className="text-xs text-subtle tabular-nums">Write {v.seq}</span>
+                  <span className="text-xs text-subtle tabular-nums">Saved at {v.saved}</span>
                 </span>
                 <span className="mt-1 block truncate font-mono text-sm">{v.password}</span>
               </span>
@@ -549,8 +553,8 @@ export function Settings() {
         </Row>
         <div className="flex items-center gap-3 px-4 py-3">
           <p className="flex-1 text-[13px] text-subtle">
-            Compacting saves the vault as one snapshot so new devices load faster. About 513,000
-            gas.
+            Compacting saves the vault as one snapshot, so new devices load faster. It costs about
+            513,000 gas.
           </p>
           <Button
             variant="secondary"
