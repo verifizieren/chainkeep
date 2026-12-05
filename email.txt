@@ -1,0 +1,67 @@
+Dear Professor Tschudin,
+
+We would like to inform you about a change in direction for our group project, FriendVault.
+
+Initially, we planned to develop a decentralized password manager where users could participate in a network by providing storage through their own nodes. After further discussion, we would now like to explore a blockchain-based approach, inspired by MetaMask.
+
+MetaMask is a cryptocurrency wallet that allows users to manage their assets through cryptographic keys and recover access using a secret recovery phrase. We would like to apply a similar principle to password management, using a 24-word recovery phrase to restore access to a user’s vault.
+
+Our idea is to store encrypted password data directly on a blockchain using smart contracts and transaction events. Encryption and decryption would happen entirely within our browser extension, meaning the blockchain would never receive plaintext passwords or encryption keys.
+
+Rather than storing the entire vault in a smart contract, each password addition, modification, or deletion would generate an encrypted update recorded onchain. The extension could then retrieve these updates and reconstruct the user’s vault by replaying the transaction history. This could reduce costs compared to traditional smart contract storage.
+
+We would initially develop and test the concept on an Ethereum testnet such as Sepolia. Some challenges we would investigate include transaction costs, secure key management, data recovery, and the efficiency of reconstructing vaults from blockchain history.
+
+Our group consists of:
+
+Max Marllon Mendes Carvalho (m.mendescarvalho@unibas.ch)
+
+Hrishi Budema (h.budema@stud.unibas.ch)
+
+Dehlen Thavarajah (d.thavarajah@stud.unibas.ch)
+
+Gian Ledergerber (g.ledergerber@stud.unibas.ch)
+
+We would appreciate your feedback on whether this revised approach would be suitable for the project.
+
+Best regards,
+Max Marllon Mendes Carvalho
+
+Hrishi Budema
+
+Dehlen Thavarajah
+
+Gian Ledergerber
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+what is metamask how does it work . and i that open source. and what does it do . 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+so work and presentation all of it is suppossed to be done in that time . 
