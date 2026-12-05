@@ -82,9 +82,9 @@ export function gasCost(gas: bigint, pricing: Pricing): GasCost {
 
 // Measured on anvil (docs/data/gas-anvil.csv): snapshot gas by number of entries.
 const snapshotGas: readonly (readonly [entries: number, gas: number])[] = [
-  [10, 186_880],
-  [30, 513_450],
-  [100, 1_166_590],
+  [10, 186_610],
+  [30, 513_690],
+  [100, 1_166_860],
 ];
 const baseTxGas = 21_000;
 

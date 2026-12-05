@@ -88,13 +88,13 @@ describe('cost', () => {
 
 describe('estimateSnapshotGas', () => {
   it('returns the measured values at the measured sizes', () => {
-    expect(estimateSnapshotGas(10)).toBe(186_880n);
-    expect(estimateSnapshotGas(30)).toBe(513_450n);
-    expect(estimateSnapshotGas(100)).toBe(1_166_590n);
+    expect(estimateSnapshotGas(10)).toBe(186_610n);
+    expect(estimateSnapshotGas(30)).toBe(513_690n);
+    expect(estimateSnapshotGas(100)).toBe(1_166_860n);
   });
 
   it('interpolates between measured sizes', () => {
-    expect(estimateSnapshotGas(20)).toBe(350_165n);
+    expect(estimateSnapshotGas(20)).toBe(350_150n);
   });
 
   it('grows with the number of entries, also outside the measured range', () => {

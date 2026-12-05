@@ -145,6 +145,120 @@ contract ChainKeepTest is Test {
         assertTrue(vm.load(address(ck), slot) != bytes32(0));
     }
 
+    function test_StaleSeqSelector() public pure {
+        assertEq(ChainKeep.StaleSeq.selector, bytes4(keccak256("StaleSeq(uint64,uint64)")));
+    }
+
+    function test_FailedWriteLeavesHeadUnchanged() public {
+        vm.startPrank(alice);
+        ck.append(0, CT);
+        ck.snapshot(1, CT);
+        vm.expectRevert(abi.encodeWithSelector(ChainKeep.StaleSeq.selector, uint64(5), uint64(2)));
+        ck.append(5, CT);
+        vm.expectRevert(abi.encodeWithSelector(ChainKeep.StaleSeq.selector, uint64(1), uint64(2)));
+        ck.snapshot(1, CT);
+        vm.stopPrank();
+        (uint64 nextSeq, uint64 snapBlock, uint64 snapSeq) = _head(alice);
+        assertEq(nextSeq, 2);
+        assertEq(snapBlock, block.number);
+        assertEq(snapSeq, 1);
+    }
+
+    function test_SnapshotBlockTracksLatestSnapshot() public {
+        vm.startPrank(alice);
+        vm.roll(100);
+        ck.snapshot(0, CT);
+        vm.roll(250);
+        ck.append(1, CT);
+        (, uint64 snapBlock, uint64 snapSeq) = _head(alice);
+        assertEq(snapBlock, 100, "an append must not move the snapshot pointer");
+        assertEq(snapSeq, 0);
+        vm.roll(300);
+        ck.snapshot(2, CT);
+        vm.stopPrank();
+        (, snapBlock, snapSeq) = _head(alice);
+        assertEq(snapBlock, 300);
+        assertEq(snapSeq, 2);
+    }
+
+    function test_EmptyCiphertextIsAccepted() public {
+        vm.prank(alice);
+        ck.append(0, "");
+        (uint64 nextSeq,,) = _head(alice);
+        assertEq(nextSeq, 1);
+    }
+
+    function test_RejectsEther() public {
+        vm.deal(alice, 1 ether);
+        vm.startPrank(alice);
+        (bool sent,) = address(ck).call{value: 1}("");
+        assertFalse(sent, "plain transfer accepted");
+        (sent,) = address(ck).call{value: 1}(abi.encodeCall(ck.append, (0, CT)));
+        assertFalse(sent, "append accepted ether");
+        (sent,) = address(ck).call{value: 1}(abi.encodeCall(ck.snapshot, (0, CT)));
+        assertFalse(sent, "snapshot accepted ether");
+        vm.stopPrank();
+        assertEq(address(ck).balance, 0);
+    }
+
+    function test_UnknownSelectorReverts() public {
+        (bool ok,) = address(ck).call(abi.encodeWithSignature("setOwner(address)", alice));
+        assertFalse(ok);
+    }
+
+    /// Only the next seq is ever accepted, whatever the caller passes.
+    function testFuzz_OnlyNextSeqAccepted(uint8 written, uint64 given, bool asSnapshot) public {
+        vm.startPrank(alice);
+        for (uint64 i = 0; i < written; i++) {
+            ck.append(i, CT);
+        }
+        if (given != written) {
+            vm.expectRevert(abi.encodeWithSelector(ChainKeep.StaleSeq.selector, given, uint64(written)));
+        }
+        if (asSnapshot) ck.snapshot(given, CT);
+        else ck.append(given, CT);
+        vm.stopPrank();
+        (uint64 nextSeq,,) = _head(alice);
+        assertEq(nextSeq, given == written ? uint64(written) + 1 : written);
+    }
+
+    /// Any mix of batches and snapshots gives a gapless sequence and the right snapshot pointer.
+    function testFuzz_MixedWritesKeepHeadConsistent(uint256 kinds, uint8 count) public {
+        count = uint8(bound(count, 1, 64));
+        bool anySnapshot;
+        uint64 lastSnapSeq;
+        uint64 lastSnapBlock;
+        vm.startPrank(alice);
+        for (uint64 i = 0; i < count; i++) {
+            vm.roll(block.number + 1);
+            if ((kinds >> i) & 1 == 1) {
+                ck.snapshot(i, CT);
+                (anySnapshot, lastSnapSeq, lastSnapBlock) = (true, i, uint64(block.number));
+            } else {
+                ck.append(i, CT);
+            }
+        }
+        vm.stopPrank();
+        (uint64 nextSeq, uint64 snapBlock, uint64 snapSeq) = _head(alice);
+        assertEq(nextSeq, count);
+        assertEq(snapSeq, lastSnapSeq);
+        assertEq(snapBlock, anySnapshot ? lastSnapBlock : 0);
+        (nextSeq,,) = _head(bob);
+        assertEq(nextSeq, 0, "another owner's head moved");
+    }
+
+    /// The contract passes the ciphertext through untouched.
+    function testFuzz_CiphertextEmittedVerbatim(bytes calldata ct, address owner) public {
+        vm.expectEmit(true, true, false, true, address(ck));
+        emit VaultOps(owner, 0, ct);
+        vm.prank(owner);
+        ck.append(0, ct);
+        vm.expectEmit(true, true, false, true, address(ck));
+        emit VaultSnapshot(owner, 1, ct);
+        vm.prank(owner);
+        ck.snapshot(1, ct);
+    }
+
     /// Gas reference points for `forge snapshot` (sizes match padded envelopes).
     function test_GasAppend512() public {
         vm.prank(alice);
